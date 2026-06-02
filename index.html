@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f17" />
+    <title>PaperPilot | Private Paperwork Coach for Indian SMBs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+    <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div>
+            <h1>PaperPilot</h1>
+            <p>Private paperwork coach</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" data-title="Dashboard" type="button">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="pilot" data-title="Pilot Deck" type="button">
+            <span class="nav-icon" aria-hidden="true">🧭</span>
+            <span class="nav-label">Pilot</span>
+          </button>
+          <button class="nav-item" data-view="documents" data-title="Documents" type="button">
+            <span class="nav-icon" aria-hidden="true">📄</span>
+            <span class="nav-label">Docs</span>
+          </button>
+          <button class="nav-item" data-view="assistant" data-title="Ask documents" type="button">
+            <span class="nav-icon" aria-hidden="true">💬</span>
+            <span class="nav-label">Ask</span>
+          </button>
+          <button class="nav-item" data-view="settings" data-title="Workspace" type="button">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-label">More</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="mini-label">Audit readiness</span>
+          <strong id="readinessScore">82%</strong>
+          <p id="personaHint">Pick a business persona in Pilot Deck for tailored coaching.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <p class="eyebrow">Small business document automation</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="loadSamplesBtn" type="button" title="Load sample documents">Samples</button>
+            <button class="primary-button" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+        </header>
+
+        <section class="view active page-enter" id="dashboardView" aria-labelledby="viewTitle">
+          <section class="hero-band">
+            <div>
+              <div class="hero-badges">
+                <span class="badge badge-private">🔒 100% on-device</span>
+                <span class="badge badge-india">🇮🇳 Built for Indian SMBs</span>
+              </div>
+              <span class="mini-label">Not another cloud receipt scanner</span>
+              <h3>Your private paperwork coach — no upload, no account, no AI bill.</h3>
+              <p>PaperPilot turns WhatsApp receipts, UPI slips, and bank CSVs into organized records with due timelines, what-if planning, and persona-aware coaching — all inside your browser.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-button" id="heroUploadBtn" type="button">Import transactions</button>
+              <button class="ghost-button" id="heroSamplesBtn" type="button">Try sample data</button>
+              <button class="ghost-button" id="whatsappPasteBtn" type="button">WhatsApp paste mode</button>
+            </div>
+          </section>
+
+          <div class="metrics-grid">
+            <article class="metric-card metric-income" style="--i: 0">
+              <span class="metric-icon" aria-hidden="true">💰</span>
+              <span>Monthly income</span>
+              <strong id="totalIncome">₹0</strong>
+              <small>Detected credits</small>
+            </article>
+            <article class="metric-card metric-spend" style="--i: 1">
+              <span class="metric-icon" aria-hidden="true">🛒</span>
+              <span>Total spend</span>
+              <strong id="totalSpend">₹0</strong>
+              <small>Detected expenses</small>
+            </article>
+            <article class="metric-card metric-balance" style="--i: 2">
+              <span class="metric-icon" aria-hidden="true">⚖️</span>
+              <span>Net balance</span>
+              <strong id="netBalance">₹0</strong>
+              <small>Income minus spend</small>
+            </article>
+            <article class="metric-card metric-pending" style="--i: 3">
+              <span class="metric-icon" aria-hidden="true">⏰</span>
+              <span>Pending bills</span>
+              <strong id="pendingCount">0</strong>
+              <small>Marked unpaid</small>
+            </article>
+            <article class="metric-card metric-duplicate" style="--i: 4">
+              <span class="metric-icon" aria-hidden="true">🔍</span>
+              <span>Duplicate risk</span>
+              <strong id="duplicateCount">0</strong>
+              <small>Same vendor and amount</small>
+            </article>
+            <article class="metric-card metric-docs" style="--i: 5">
+              <span class="metric-icon" aria-hidden="true">📋</span>
+              <span>Records</span>
+              <strong id="docCount">0</strong>
+              <small>Total documents</small>
+            </article>
+          </div>
+
+          <div class="viz-grid">
+            <section class="panel viz-cashflow">
+              <div class="panel-header">
+                <div>
+                  <h3>Cash flow</h3>
+                  <p>Income vs expenses at a glance.</p>
+                </div>
+              </div>
+              <div class="cashflow-bars" id="cashFlowChart"></div>
+              <div class="flow-donut-wrap">
+                <svg class="flow-donut" id="flowDonut" viewBox="0 0 120 120" role="img" aria-label="Income expense split"></svg>
+                <div class="flow-donut-label" id="flowDonutLabel">—</div>
+              </div>
+            </section>
+
+            <section class="panel viz-activity">
+              <div class="panel-header">
+                <div>
+                  <h3>Activity pulse</h3>
+                  <p>Transaction volume by day.</p>
+                </div>
+              </div>
+              <div class="activity-chart" id="activityChart"></div>
+            </section>
+
+            <section class="panel viz-feed">
+              <div class="panel-header">
+                <div>
+                  <h3>Live transaction feed</h3>
+                  <p>Latest money in and out.</p>
+                </div>
+              </div>
+              <div class="txn-feed" id="transactionFeed"></div>
+            </section>
+          </div>
+
+          <div class="insight-grid">
+            <section class="panel health-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Financial health</h3>
+                  <p>Live score based on dues, savings rate, and spending concentration.</p>
+                </div>
+              </div>
+              <div class="health-meter" aria-label="Financial health score">
+                <svg viewBox="0 0 120 120" role="img">
+                  <circle cx="60" cy="60" r="52"></circle>
+                  <circle id="healthRing" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div>
+                  <strong id="healthScore">0</strong>
+                  <span id="healthLabel">Add data</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel action-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Smart actions</h3>
+                  <p>Personalized next steps from your records.</p>
+                </div>
+              </div>
+              <div class="action-list" id="actionList"></div>
+            </section>
+
+            <section class="panel notification-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Bill alerts</h3>
+                  <p>Pending and upcoming payment reminders.</p>
+                </div>
+                <button class="ghost-button" id="notifyBtn" type="button">Notify me</button>
+              </div>
+              <div class="notification-list" id="notificationList"></div>
+            </section>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel upload-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Add paperwork</h3>
+                  <p>Upload a text receipt or paste invoice text.</p>
+                </div>
+              </div>
+              <label class="dropzone" for="fileInput" id="dropzone">
+                <input id="fileInput" type="file" accept=".txt,.csv,.md,.json,.xlsx,.xls" />
+                <span class="dropzone-icon" aria-hidden="true">📎</span>
+                <strong>Drop receipt, CSV, JSON, or XLSX here</strong>
+                <span>or choose a local file</span>
+              </label>
+              <textarea id="rawText" placeholder="Paste bill text here — messy WhatsApp forwards welcome. Supports Rs/₹/INR amounts and DD/MM/YYYY dates..."></textarea>
+              <div class="inline-actions">
+                <button class="primary-button" id="extractBtn" type="button">Extract fields</button>
+                <button class="ghost-button" id="extractAiBtn" type="button" title="Uses Gen AI when configured">Extract with AI</button>
+                <button class="ghost-button" id="clearTextBtn" type="button">Clear</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Category split</h3>
+                  <p>Auto-classified spend by document content.</p>
+                </div>
+              </div>
+              <div class="chart-list" id="categoryChart"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Recent documents</h3>
+                <p>All extracted records — scroll for more.</p>
+              </div>
+              <button class="ghost-button" id="exportPdfBtn" type="button">Export report</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vendor</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Flow</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="pilotView">
+          <section class="panel pilot-intro">
+            <div>
+              <span class="mini-label">PaperPilot exclusive</span>
+              <h3>Pilot Deck — tools generic assistants do not ship</h3>
+              <p>Persona-aware coaching, bill timelines, what-if money planning, and vendor pulse — without sending your data anywhere.</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Business persona</h3>
+                <p>Coaching, benchmarks, and advice adapt to how you actually run the business.</p>
+              </div>
+            </div>
+            <div class="persona-grid" id="personaGrid"></div>
+          </section>
+
+          <div class="pilot-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Audit readiness</h3>
+                  <p>Four-pillar score for CA handoffs and clean books.</p>
+                </div>
+                <strong class="pilot-score" id="auditScore">0%</strong>
+              </div>
+              <div class="audit-bars" id="auditBars"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Bill due timeline</h3>
+                  <p>14-day runway of pending payments — not just a list.</p>
+                </div>
+              </div>
+              <div class="due-timeline" id="dueTimeline"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>What-if simulator</h3>
+                  <p>Slide to see surplus change before you cut costs or chase income.</p>
+                </div>
+              </div>
+              <div class="simulator" id="whatIfSimulator">
+                <label class="sim-control">
+                  <span>Cut top expense category by <strong id="cutLabel">0%</strong></span>
+                  <input id="cutSlider" type="range" min="0" max="30" value="0" step="5" />
+                </label>
+                <label class="sim-control">
+                  <span>Boost income by <strong id="boostLabel">₹0</strong></span>
+                  <input id="boostSlider" type="range" min="0" max="50000" value="0" step="2500" />
+                </label>
+                <div class="sim-result">
+                  <div><small>Projected net</small><strong id="simNet">₹0</strong></div>
+                  <div><small>Projected savings rate</small><strong id="simSavings">0%</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Vendor pulse</h3>
+                  <p>Recurring vendors and spend concentration — your money habits.</p>
+                </div>
+              </div>
+              <div class="vendor-pulse" id="vendorPulse"></div>
+            </section>
+          </div>
+
+          <section class="panel privacy-pledge">
+            <div class="privacy-icon" aria-hidden="true">🛡️</div>
+            <div>
+              <h3>Privacy pledge</h3>
+              <p>Your receipts never leave this device. No cloud OCR, no training data, no sign-up wall. PaperPilot is paperwork automation you can audit yourself — open source and offline-first by design.</p>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="documentsView">
+          <section class="panel">
+            <div class="toolbar">
+              <input id="searchInput" type="search" placeholder="Search vendor, category, notes..." />
+              <select id="categoryFilter" aria-label="Filter by category">
+                <option value="all">All categories</option>
+              </select>
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="all">All status</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+            <div class="document-list" id="documentList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="assistantView">
+          <section class="panel assistant-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Ask your documents <span class="ai-badge" id="aiModeBadge">Rule-based</span></h3>
+                <p id="assistantSubtitle">Deterministic on-device coach. Enable Gen AI in More → AI settings.</p>
+              </div>
+            </div>
+            <div class="assistant-log" id="assistantLog">
+              <div class="message bot" id="assistantIntro">I am your on-device finance coach. Ask about dues, rent, savings, duplicates, or run a what-if in Pilot Deck.</div>
+              <div class="quick-prompts">
+                <button type="button" data-question="How can I manage my expenses better?">Manage expenses</button>
+                <button type="button" data-question="Should I increase my income?">Increase income?</button>
+                <button type="button" data-question="Analyze my income and spending">Income analysis</button>
+                <button type="button" data-question="Which bills are due soon?">Due bills</button>
+                <button type="button" data-question="What is my audit readiness?">Audit readiness</button>
+                <button type="button" data-question="Summarize my finances this month in 3 bullet points">AI summary</button>
+              </div>
+            </div>
+            <div class="assistant-input">
+              <input id="questionInput" type="text" placeholder="Ask about your paperwork..." />
+              <button class="primary-button" id="askBtn" type="button">Ask</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="settingsView">
+          <section class="panel ai-settings">
+            <div class="panel-header">
+              <div>
+                <span class="mini-label">Generative AI</span>
+                <h3>AI settings</h3>
+                <p>Optional Gen AI for smarter Q&amp;A and receipt extraction. Keys stay in your browser only.</p>
+              </div>
+              <span class="ai-badge" id="aiStatusBadge">Off</span>
+            </div>
+            <div class="ai-settings-grid">
+              <label class="ai-toggle">
+                <input id="aiEnabled" type="checkbox" />
+                <span>Enable Gen AI assistant</span>
+              </label>
+              <label>Provider
+                <select id="aiProvider">
+                  <option value="ollama">Ollama (local, free)</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="groq">Groq</option>
+                  <option value="custom">Custom (OpenAI-compatible)</option>
+                </select>
+              </label>
+              <label>API base URL
+                <input id="aiBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+              </label>
+              <label>API key
+                <input id="aiApiKey" type="password" placeholder="Paste your online API key here" autocomplete="off" />
+              </label>
+              <label>Model
+                <input id="aiModel" type="text" placeholder="llama3.2" />
+              </label>
+            </div>
+            <div class="inline-actions ai-actions">
+              <button class="primary-button" id="saveAiBtn" type="button">Save AI settings</button>
+              <button class="ghost-button" id="testAiBtn" type="button">Test connection</button>
+            </div>
+            <p class="ai-note" id="aiNote">Run <code>npm start</code> in the paperpilot folder, open <code>http://127.0.0.1:8787</code>, then paste your online API key here.</p>
+          </section>
+
+          <section class="panel settings-grid">
+            <div>
+              <h3>Project architecture</h3>
+              <p>A complete client-side edition of PaperPilot that can be extended with OCR, auth, cloud storage, and real AI extraction.</p>
+            </div>
+            <div class="architecture">
+              <div><strong>Frontend</strong><span>Next.js, TypeScript, Tailwind</span></div>
+              <div><strong>Backend</strong><span>FastAPI or Node.js APIs</span></div>
+              <div><strong>AI/OCR</strong><span>Tesseract, embeddings, LLM extraction</span></div>
+              <div><strong>Database</strong><span>PostgreSQL, Prisma, audit logs</span></div>
+              <div><strong>Storage</strong><span>S3/Supabase buckets for files</span></div>
+              <div><strong>Deploy</strong><span>Vercel, Render, Neon/Supabase</span></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="reviewDialog">
+      <form method="dialog" class="dialog-card">
+        <h3>Review extracted fields</h3>
+        <div class="form-grid">
+          <label>Vendor<input id="vendorField" required /></label>
+          <label>Document type<input id="typeField" required /></label>
+          <label>Category<input id="categoryField" required /></label>
+          <label>Date<input id="dateField" type="date" required /></label>
+          <label>Amount<input id="amountField" type="number" min="0" step="0.01" required /></label>
+          <label>Status<select id="statusField"><option value="paid">Paid</option><option value="pending">Pending</option></select></label>
+        </div>
+        <label>Notes<textarea id="notesField"></textarea></label>
+        <menu>
+          <button class="ghost-button" value="cancel" type="submit">Cancel</button>
+          <button class="primary-button" id="saveDocBtn" value="default" type="button">Save document</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
