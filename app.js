@@ -3,10 +3,11 @@ const PERSONA_KEY = "paperpilot.persona.v1";
 const AI_KEY = "paperpilot.ai.v1";
 
 const AI_PRESETS = {
+  groq: { baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-20b", apiKey: "" },
   ollama: { baseUrl: "http://127.0.0.1:11434/v1", model: "llama3.2", apiKey: "" },
   openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", apiKey: "" },
   openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini", apiKey: "" },
-  groq: { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.1-8b-instant", apiKey: "" },
+  xai: { baseUrl: "https://api.x.ai/v1", model: "grok-4.5", apiKey: "" },
   custom: { baseUrl: "", model: "gpt-4o-mini", apiKey: "" }
 };
 
@@ -16,7 +17,7 @@ function isLocalAIUrl(baseUrl) {
 
 function getProxyRoot() {
   if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-    if (window.location.port === "8787" || window.location.pathname.endsWith("index.html")) {
+    if (window.location.port === "8787") {
       return window.location.origin;
     }
   }
@@ -28,18 +29,46 @@ function getProxyUrl() {
   return `${root}/proxy/chat/completions`;
 }
 
+function sanitizeAIConfig(cfg) {
+  const provider = cfg?.provider || "groq";
+  const preset = AI_PRESETS[provider] || AI_PRESETS.custom;
+  let model = String(cfg?.model || preset.model || "").trim();
+  let baseUrl = String(cfg?.baseUrl || preset.baseUrl || "").trim();
+
+  // Auto-migrate retired Groq model names to the active production model
+  if (provider === "groq" && (!model || model.startsWith("llama") || model.includes("8192") || model.includes("instant"))) {
+    model = "openai/gpt-oss-20b";
+  }
+
+  // Auto-migrate retired xAI model names
+  if (provider === "xai" && (!model || model.includes("grok-2-latest") || model.includes("grok-3"))) {
+    model = "grok-4.5";
+  }
+
+  return {
+    enabled: Boolean(cfg?.enabled),
+    provider,
+    baseUrl: baseUrl || preset.baseUrl,
+    apiKey: String(cfg?.apiKey || "").trim(),
+    model: model || preset.model
+  };
+}
+
 function loadAIConfig() {
   try {
-    const saved = JSON.parse(localStorage.getItem(AI_KEY));
-    return { enabled: false, provider: "ollama", ...AI_PRESETS.ollama, ...saved };
+    const raw = localStorage.getItem(AI_KEY);
+    if (!raw) return { enabled: false, provider: "groq", ...AI_PRESETS.groq };
+    const saved = JSON.parse(raw);
+    return sanitizeAIConfig(saved);
   } catch {
-    return { enabled: false, provider: "ollama", ...AI_PRESETS.ollama };
+    return { enabled: false, provider: "groq", ...AI_PRESETS.groq };
   }
 }
 
 function saveAIConfig(config) {
-  localStorage.setItem(AI_KEY, JSON.stringify(config));
-  state.ai = config;
+  const sanitized = sanitizeAIConfig(config);
+  localStorage.setItem(AI_KEY, JSON.stringify(sanitized));
+  state.ai = sanitized;
   renderAISettings();
 }
 
@@ -561,34 +590,38 @@ function buildAIContext() {
 }
 
 function aiIsReady() {
-  return state.ai.enabled && state.ai.baseUrl.trim() && state.ai.model.trim() &&
-    (isLocalAIUrl(state.ai.baseUrl) || state.ai.apiKey.trim());
+  const cfg = state.ai;
+  if (!cfg || !cfg.enabled) return false;
+  const baseUrl = String(cfg.baseUrl || "").trim();
+  const model = String(cfg.model || "").trim();
+  const apiKey = String(cfg.apiKey || "").trim();
+  if (!baseUrl || !model) return false;
+  return isLocalAIUrl(baseUrl) || Boolean(apiKey);
 }
 
 async function callGenAI(userPrompt, { json = false } = {}) {
-  const upstreamBase = state.ai.baseUrl.trim().replace(/\/$/, "");
-  const useProxy = !isLocalAIUrl(upstreamBase);
-  const url = useProxy ? getProxyUrl() : `${upstreamBase}/chat/completions`;
+  const sanitized = sanitizeAIConfig(state.ai);
+  state.ai = sanitized;
+
+  const upstreamBase = sanitized.baseUrl.trim().replace(/\/$/, "");
+  const url = getProxyUrl();
 
   const headers = {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "X-Upstream-Base": upstreamBase
   };
 
-  if (state.ai.apiKey.trim()) {
-    headers.Authorization = `Bearer ${state.ai.apiKey.trim()}`;
+  if (sanitized.apiKey) {
+    headers.Authorization = `Bearer ${sanitized.apiKey}`;
   }
 
-  if (useProxy) {
-    headers["X-Upstream-Base"] = upstreamBase;
-  }
-
-  if (state.ai.provider === "openrouter") {
+  if (sanitized.provider === "openrouter") {
     headers["HTTP-Referer"] = window.location.origin || "http://127.0.0.1:8787";
     headers["X-Title"] = "PaperPilot";
   }
 
   const system = json
-    ? `${buildAIContext()}\nReturn ONLY valid JSON, no markdown fences.`
+    ? `${buildAIContext()}\nReturn ONLY valid JSON with the requested keys. Do not include markdown fences, thoughts, or explanatory text.`
     : buildAIContext();
 
   let response;
@@ -597,7 +630,7 @@ async function callGenAI(userPrompt, { json = false } = {}) {
       method: "POST",
       headers,
       body: JSON.stringify({
-        model: state.ai.model.trim(),
+        model: sanitized.model,
         temperature: json ? 0.1 : 0.4,
         messages: [
           { role: "system", content: system },
@@ -606,10 +639,7 @@ async function callGenAI(userPrompt, { json = false } = {}) {
       })
     });
   } catch (error) {
-    if (useProxy) {
-      throw new Error(`Cannot reach AI proxy. Stop other servers, run "npm start" in the paperpilot folder, then open http://127.0.0.1:8787 (${error.message})`);
-    }
-    throw error;
+    throw new Error(`Cannot reach AI proxy. Make sure PaperPilot server is running (npm start). (${error.message})`);
   }
 
   const raw = await response.text();
@@ -617,21 +647,36 @@ async function callGenAI(userPrompt, { json = false } = {}) {
   try {
     payload = JSON.parse(raw);
   } catch {
-    throw new Error(raw.slice(0, 200) || "Invalid AI response");
+    throw new Error(raw.slice(0, 200) || "Invalid response from AI provider");
   }
 
   if (!response.ok) {
-    const message = payload.error?.message || payload.message || raw.slice(0, 200);
+    const message = payload.error?.message || (typeof payload.error === "string" ? payload.error : "") || payload.message || raw.slice(0, 200);
     throw new Error(message);
   }
 
-  const content = payload.choices?.[0]?.message?.content?.trim();
-  if (!content) throw new Error("AI returned an empty response.");
+  let content = (payload.choices?.[0]?.message?.content || payload.choices?.[0]?.text || "").trim();
+  // Strip chain-of-thought tokens if returned by reasoning models
+  content = content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+
+  if (!content) {
+    if (payload.choices?.[0]?.message?.reasoning) {
+      content = payload.choices[0].message.reasoning.trim();
+    } else {
+      throw new Error("AI returned an empty response.");
+    }
+  }
   return content;
 }
 
 function parseAIJson(text) {
-  const cleaned = text.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+  let cleaned = String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
   return JSON.parse(cleaned);
 }
 
@@ -1874,9 +1919,10 @@ if (els.whatsappPasteBtn) {
 if (els.aiProvider) {
   els.aiProvider.addEventListener("change", () => {
     const preset = AI_PRESETS[els.aiProvider.value] || AI_PRESETS.custom;
-    els.aiBaseUrl.value = preset.baseUrl;
-    els.aiModel.value = preset.model;
-    if (!els.aiApiKey.value) els.aiApiKey.value = preset.apiKey;
+    if (els.aiBaseUrl) els.aiBaseUrl.value = preset.baseUrl;
+    if (els.aiModel) els.aiModel.value = preset.model;
+    if (els.aiApiKey && !els.aiApiKey.value) els.aiApiKey.value = preset.apiKey;
+    saveAIConfig(readAIForm());
   });
 }
 

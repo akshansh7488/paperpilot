@@ -23,6 +23,7 @@ function corsHeaders(extra = {}) {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Upstream-Base, HTTP-Referer, X-Title",
+    "Access-Control-Allow-Private-Network": "true",
     ...extra
   };
 }
@@ -67,6 +68,7 @@ async function handleProxy(req, res) {
     });
 
     const text = await upstream.text();
+    console.log(`[Proxy] -> ${targetUrl} [${upstream.status}]`);
     res.writeHead(upstream.status, corsHeaders({ "Content-Type": upstream.headers.get("content-type") || "application/json" }));
     res.end(text);
   } catch (error) {
@@ -126,7 +128,7 @@ const server = http.createServer(async (req, res) => {
   res.end("Method not allowed");
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`PaperPilot running at http://127.0.0.1:${PORT}`);
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`PaperPilot running at http://127.0.0.1:${PORT} and http://localhost:${PORT}`);
   console.log("AI proxy enabled — online API keys route through /proxy/chat/completions");
 });

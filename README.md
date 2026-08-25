@@ -72,9 +72,10 @@ PaperPilot works fully offline with rule-based coaching. To enable **generative 
 
 | Provider | Base URL (auto-filled) | Get key |
 |----------|----------------------|---------|
+| Groq (Llama 3.3) | `https://api.groq.com/openai/v1` | console.groq.com |
+| xAI (Grok 2) | `https://api.x.ai/v1` | console.x.ai |
 | OpenAI | `https://api.openai.com/v1` | platform.openai.com |
 | OpenRouter | `https://openrouter.ai/api/v1` | openrouter.ai/keys |
-| Groq | `https://api.groq.com/openai/v1` | console.groq.com |
 | Custom | Any OpenAI-compatible `/v1` URL | Your provider |
 
 Online requests route through a **local proxy** on the same server (fixes browser CORS). Your key stays in browser `localStorage` only.
