@@ -206,6 +206,7 @@ const els = {
   extractBtn: document.querySelector("#extractBtn"),
   clearTextBtn: document.querySelector("#clearTextBtn"),
   loadSamplesBtn: document.querySelector("#loadSamplesBtn"),
+  clearDataBtn: document.querySelector("#clearDataBtn"),
   heroUploadBtn: document.querySelector("#heroUploadBtn"),
   heroSamplesBtn: document.querySelector("#heroSamplesBtn"),
   exportCsvBtn: document.querySelector("#exportCsvBtn"),
@@ -394,7 +395,36 @@ function loadDocuments() {
 }
 
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.documents));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.documents));
+    return true;
+  } catch (error) {
+    console.warn("PaperPilot could not save records in browser storage:", error);
+    return false;
+  }
+}
+
+function resetFilters() {
+  state.filters.search = "";
+  state.filters.category = "all";
+  state.filters.status = "all";
+  if (els.searchInput) els.searchInput.value = "";
+  if (els.statusFilter) els.statusFilter.value = "all";
+}
+
+function clearData() {
+  if (!state.documents.length) {
+    showToast("No records to clear.", "error");
+    return;
+  }
+
+  if (!window.confirm("Clear all PaperPilot records saved in this browser?")) return;
+
+  state.documents = [];
+  localStorage.removeItem(STORAGE_KEY);
+  resetFilters();
+  render();
+  showToast("All saved records cleared.");
 }
 
 function rupees(value) {
@@ -1146,9 +1176,11 @@ function renderDocuments() {
     const matchesStatus = state.filters.status === "all" || doc.status === state.filters.status;
     return matchesSearch && matchesCategory && matchesStatus;
   });
+  const visibleDocs = filtered.slice(0, 250);
+  const hiddenCount = Math.max(0, filtered.length - visibleDocs.length);
 
   els.documentList.innerHTML = filtered.length
-    ? filtered.map((doc, index) => `
+    ? `${hiddenCount ? `<p class="list-limit-note">Showing first 250 of ${filtered.length.toLocaleString("en-IN")} matching records. Use search or filters to narrow results.</p>` : ""}${visibleDocs.map((doc, index) => `
       <article class="document-card" style="animation-delay:${Math.min(index, 8) * 50}ms">
         <header>
           <div>
@@ -1169,7 +1201,7 @@ function renderDocuments() {
           <button type="button" data-action="delete" data-id="${doc.id}">Remove</button>
         </div>
       </article>
-    `).join("")
+    `).join("")}`
     : `<p>No documents match your filters.</p>`;
 }
 
@@ -1517,7 +1549,7 @@ function normalizeKey(key) {
     .replace(/^_|_$/g, "");
 }
 
-function importRows(rows) {
+function importRows(rows, { replace = true } = {}) {
   const docs = rows
     .map(rowToDocument)
     .filter((doc) => doc.vendor !== "Unknown vendor" || doc.amount > 0);
@@ -1527,11 +1559,15 @@ function importRows(rows) {
     return;
   }
 
-  state.documents = [...docs, ...state.documents];
-  persist();
+  state.documents = replace ? docs : [...docs, ...state.documents];
+  resetFilters();
+  const saved = persist();
   render();
   flashDropzone();
-  showToast(`${docs.length} transaction record(s) imported into PaperPilot.`);
+  showToast(saved
+    ? `${docs.length.toLocaleString("en-IN")} transaction record(s) imported. Current results show this file only.`
+    : `${docs.length.toLocaleString("en-IN")} record(s) imported for this session. File is too large for browser storage.`,
+    saved ? "success" : "error");
   burstSparkles(window.innerWidth / 2, window.innerHeight * 0.35);
 }
 
@@ -1541,15 +1577,26 @@ function rowToDocument(row) {
     normalized[normalizeKey(key)] = value;
   }
 
-  const vendor = pick(normalized, ["vendor", "merchant", "supplier", "party", "payee", "name"]) ||
-    pick(normalized, ["description", "details", "narration", "remarks", "particulars"]) ||
+  const vendor = pickLoose(normalized, ["vendor", "merchant", "supplier", "party", "payee", "payer", "beneficiary", "name"]) ||
+    pickLoose(normalized, ["description", "details", "narration", "remarks", "particulars", "transaction_details"]) ||
     "Unknown vendor";
-  const amountSource = pick(normalized, ["amount", "total", "grand_total", "value", "debit", "withdrawal", "credit", "deposit", "income", "paid"]);
+  const amountSource = pickLoose(normalized, [
+    "amount",
+    "total",
+    "grand_total",
+    "value",
+    "debit",
+    "withdrawal",
+    "credit",
+    "deposit",
+    "income",
+    "paid"
+  ]);
   const amount = parseAmount(amountSource);
-  const category = pick(normalized, ["category", "expense_category", "type"]) || inferCategory(`${vendor} ${JSON.stringify(row)}`);
-  const date = normalizeDate(pick(normalized, ["date", "bill_date", "transaction_date", "txn_date", "created_at"]));
+  const category = pickLoose(normalized, ["category", "expense_category", "expense_type", "tag"]) || inferCategory(`${vendor} ${JSON.stringify(row)}`);
+  const date = normalizeDate(pickLoose(normalized, ["date", "bill_date", "transaction_date", "txn_date", "value_date", "created_at"]));
   const flow = inferRowFlow(normalized, amountSource, vendor);
-  const status = String(pick(normalized, ["status", "payment_status"]) || "").toLowerCase().includes("pending")
+  const status = String(pickLoose(normalized, ["status", "payment_status", "payment_state"]) || "").toLowerCase().includes("pending")
     ? "pending"
     : "paid";
 
@@ -1572,20 +1619,34 @@ function rowToDocument(row) {
 }
 
 function inferRowFlow(row, amountSource, vendor) {
-  const explicit = String(pick(row, ["flow", "transaction_type", "direction", "kind", "entry_type"]) || "").toLowerCase();
+  const explicit = String(pickLoose(row, ["flow", "transaction_type", "direction", "kind", "entry_type", "type"]) || "").toLowerCase();
   const text = `${explicit} ${vendor} ${JSON.stringify(row)}`.toLowerCase();
 
-  if (row.credit || row.deposit || row.income) return "income";
-  if (row.debit || row.withdrawal) return "expense";
-  if (/income|revenue|salary|credit|deposit|received|fee collection|sales|refund/.test(text)) return "income";
-  if (/expense|debit|withdrawal|paid|bill|rent|purchase|charges/.test(text)) return "expense";
   if (String(amountSource).trim().startsWith("-")) return "expense";
+  if (pickLoose(row, ["credit", "deposit", "income"])) return "income";
+  if (pickLoose(row, ["debit", "withdrawal"])) return "expense";
+  if (/\b(income|revenue|salary|credit|deposit|received|fee collection|sales|refund)\b/.test(text)) return "income";
+  if (/\b(expense|debit|withdrawal|paid|payment|bill|rent|purchase|charges)\b/.test(text)) return "expense";
   return "expense";
 }
 
 function pick(source, keys) {
   for (const key of keys) {
     if (source[key] !== undefined && String(source[key]).trim() !== "") return source[key];
+  }
+  return "";
+}
+
+function pickLoose(source, keys) {
+  const entries = Object.entries(source || {});
+  for (const key of keys) {
+    const exact = pick(source, [key]);
+    if (exact) return exact;
+
+    const prefixMatch = entries.find(([entryKey, value]) =>
+      String(value).trim() !== "" && (entryKey === key || entryKey.startsWith(`${key}_`) || entryKey.endsWith(`_${key}`))
+    );
+    if (prefixMatch) return prefixMatch[1];
   }
   return "";
 }
@@ -1676,12 +1737,15 @@ els.saveDocBtn.addEventListener("click", saveDraft);
 
 els.loadSamplesBtn.addEventListener("click", () => {
   const docs = loadSampleDocuments();
-  state.documents = [...docs, ...state.documents];
+  state.documents = docs;
+  resetFilters();
   persist();
   render();
-  showToast(`${docs.length} sample transactions loaded — charts are live.`);
+  showToast(`${docs.length} sample transactions loaded. Current results show samples only.`);
   burstSparkles(window.innerWidth / 2, window.innerHeight * 0.3);
 });
+
+els.clearDataBtn?.addEventListener("click", clearData);
 
 els.heroSamplesBtn.addEventListener("click", () => els.loadSamplesBtn.click());
 els.heroUploadBtn.addEventListener("click", () => els.fileInput.click());
