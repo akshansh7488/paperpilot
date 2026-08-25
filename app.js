@@ -604,42 +604,83 @@ async function callGenAI(userPrompt, { json = false } = {}) {
   state.ai = sanitized;
 
   const upstreamBase = sanitized.baseUrl.trim().replace(/\/$/, "");
-  const url = getProxyUrl();
+  const isHostedHttps = window.location.protocol === "https:";
+  const isLocalServer = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port === "8787";
 
-  const headers = {
-    "Content-Type": "application/json",
-    "X-Upstream-Base": upstreamBase
-  };
-
-  if (sanitized.apiKey) {
-    headers.Authorization = `Bearer ${sanitized.apiKey}`;
-  }
-
-  if (sanitized.provider === "openrouter") {
-    headers["HTTP-Referer"] = window.location.origin || "http://127.0.0.1:8787";
-    headers["X-Title"] = "PaperPilot";
+  if (isHostedHttps && isLocalAIUrl(upstreamBase)) {
+    throw new Error("Local Ollama runs on HTTP and cannot be reached from an HTTPS website (GitHub Pages) due to browser Mixed Content restrictions. To use local Ollama, run PaperPilot locally ('npm start') and open http://127.0.0.1:8787, or switch to Groq / OpenRouter on GitHub Pages.");
   }
 
   const system = json
     ? `${buildAIContext()}\nReturn ONLY valid JSON with the requested keys. Do not include markdown fences, thoughts, or explanatory text.`
     : buildAIContext();
 
+  const requestBody = JSON.stringify({
+    model: sanitized.model,
+    temperature: json ? 0.1 : 0.4,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: userPrompt }
+    ]
+  });
+
   let response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: sanitized.model,
-        temperature: json ? 0.1 : 0.4,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: userPrompt }
-        ]
-      })
-    });
-  } catch (error) {
-    throw new Error(`Cannot reach AI proxy. Make sure PaperPilot server is running (npm start). (${error.message})`);
+  let fetchError = null;
+
+  // On GitHub Pages or any non-localhost host: perform direct browser fetch
+  if (isHostedHttps || !isLocalServer) {
+    try {
+      const headers = {
+        "Content-Type": "application/json",
+        ...(sanitized.apiKey ? { Authorization: `Bearer ${sanitized.apiKey}` } : {}),
+        ...(sanitized.provider === "openrouter" ? {
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "PaperPilot"
+        } : {})
+      };
+
+      response = await fetch(`${upstreamBase}/chat/completions`, {
+        method: "POST",
+        headers,
+        body: requestBody
+      });
+    } catch (err) {
+      throw new Error(`Direct connection to ${sanitized.provider.toUpperCase()} failed (${err.message}). Check your internet connection, API key, and CORS settings.`);
+    }
+  } else {
+    // On local server (127.0.0.1:8787): route through proxy with fallback to direct fetch
+    try {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Upstream-Base": upstreamBase,
+        ...(sanitized.apiKey ? { Authorization: `Bearer ${sanitized.apiKey}` } : {}),
+        ...(sanitized.provider === "openrouter" ? {
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "PaperPilot"
+        } : {})
+      };
+
+      response = await fetch(getProxyUrl(), {
+        method: "POST",
+        headers,
+        body: requestBody
+      });
+    } catch (proxyErr) {
+      // Fallback to direct fetch
+      try {
+        const headers = {
+          "Content-Type": "application/json",
+          ...(sanitized.apiKey ? { Authorization: `Bearer ${sanitized.apiKey}` } : {})
+        };
+        response = await fetch(`${upstreamBase}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: requestBody
+        });
+      } catch (directErr) {
+        throw new Error(`Cannot reach AI endpoint (${proxyErr.message}). Ensure server is running or API key is valid.`);
+      }
+    }
   }
 
   const raw = await response.text();
