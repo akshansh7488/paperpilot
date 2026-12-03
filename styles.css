@@ -2175,3 +2175,5 @@ textarea.whatsapp-mode {
     width: 100%;
   }
 }
+
+#cloudBar:not([hidden]){display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.8rem 4vw;background:#153c39;color:#e2fff7}#cloudBar a,#cloudBar button{color:#dbfff2}#cloudBar button{background:transparent;border:1px solid currentColor;border-radius:6px;padding:.3rem .55rem}#accountLink{text-decoration:none}#accountLink[hidden]{display:none}.close-review{margin:20px 0}.close-review input{color-scheme:dark}.close-review ul{max-height:16rem;overflow:auto}

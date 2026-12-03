@@ -1,23 +1,14 @@
 # PaperPilot
 
-PaperPilot is an open-source **private paperwork coach** for Indian small businesses, freelancers, coaching centers, clinics, and student-run teams. It converts receipts, invoices, and transaction exports into organized financial records — **entirely in your browser**, with no cloud upload required.
+PaperPilot organizes receipts, WhatsApp payment messages and transaction exports for Indian small businesses. Open the [public workspace](https://paperpilot-workspace.nearchair9.chatgpt.site/) or [sign in and create your account](https://paperpilot-workspace.nearchair9.chatgpt.site/account).
 
-The current edition is a polished client-side web app that runs directly in the browser. It is designed to be easy to run, easy to understand, and practical to extend into a full-stack AI product.
+## Accounts and storage
 
-## What Makes PaperPilot Different
+Continue on this device for the original browser-local workflow. Sign in with ChatGPT to create a separate cloud workspace. Signed-in records and notes save to a per-user Cloudflare D1 row. Look for “Saved to your account” before switching devices. A revision check rejects stale writes. Export unsaved edits before reloading a conflicted session. The cloud limit is 1.5 MB per workspace. On a shared device, sign out using the cloud toolbar. Existing device records can be exported as CSV and imported into an empty cloud workspace.
 
-Most "AI paperwork assistants" are cloud receipt scanners with generic chat. PaperPilot takes a different path:
+## Month-end review
 
-| Generic assistants | PaperPilot |
-|---|---|
-| Upload receipts to the cloud | **100% on-device** — data stays in your browser |
-| Black-box AI extraction | **Transparent rules** — you can see and edit every field |
-| One-size-fits-all advice | **Business personas** — coaching center, freelancer, clinic, retail |
-| Static due lists | **14-day bill due timeline** — visual payment runway |
-| No planning tools | **What-if simulator** — slide to model cost cuts and income boosts |
-| Vendor-agnostic | **Vendor pulse** — detects recurring spend patterns |
-| Vague "health score" | **Audit readiness** — 4-pillar score for CA handoffs |
-| English/US-centric | **India-first** — ₹ formatting, DD/MM/YYYY, WhatsApp paste mode |
+In Pilot, select the reporting month to inspect pending bills and entries sharing a vendor, date, amount and flow. Export the accountant handoff for the full month. It omits the raw notes field. Review vendor names and categories before sharing them. See [product research](RESEARCH.md) for the comparison and remaining gaps.
 
 ## Why PaperPilot
 
@@ -40,7 +31,7 @@ Small businesses often manage invoices, bills, and bank exports manually in What
 - **Bill due timeline** — 14-day visual runway for pending payments
 - **What-if simulator** — model expense cuts and income boosts before you act
 - **Vendor pulse** — recurring vendor detection and spend concentration
-- **Privacy pledge** — no cloud, no account, no training on your data
+- **Storage choice** — browser-local or account-backed cloud workspace
 - **WhatsApp paste mode** — optimized for forwarded Indian receipt text
 - **On-device finance coach** — deterministic Q&A (not a paid LLM API)
 - **Optional Gen AI** — Ollama (local) or OpenAI-compatible APIs with document-aware context

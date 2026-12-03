@@ -210,7 +210,7 @@ function loadSampleDocuments() {
 }
 
 const state = {
-  documents: loadDocuments(),
+  documents: cloudMode ? [] : loadDocuments(),
   persona: loadPersona(),
   ai: loadAIConfig(),
   draft: null,
@@ -424,6 +424,7 @@ function loadDocuments() {
 }
 
 function persist() {
+  if (cloudMode) {dirty=true;void saveCloud();return true;}
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.documents));
     return true;
@@ -447,10 +448,10 @@ function clearData() {
     return;
   }
 
-  if (!window.confirm("Clear all PaperPilot records saved in this browser?")) return;
+  if (!window.confirm("Clear all records in this workspace?")) return;
 
   state.documents = [];
-  localStorage.removeItem(STORAGE_KEY);
+  if (cloudMode) persist(); else localStorage.removeItem(STORAGE_KEY);
   resetFilters();
   render();
   showToast("All saved records cleared.");
@@ -555,6 +556,7 @@ function extractDocument(text) {
 }
 
 function render() {
+  renderClose();
   renderMetrics();
   renderVisuals();
   renderInsights();
@@ -573,7 +575,7 @@ function buildAIContext() {
   const vendors = vendorPulseData().slice(0, 3).map((v) => `${v.vendor} (${rupees(v.total)})`).join(", ");
   const docsSummary = state.documents
     .slice(0, 30)
-    .map((doc) => `${doc.date} | ${doc.vendor} | ${doc.category} | ${rupees(doc.amount)} | ${doc.flow || "expense"} | ${doc.status}`)
+    .map((doc) => `${doc.date} | ${doc.vendor} | ${doc.category} | ${rupees(doc.amount)} | ${escapeHtml(doc.flow || "expense")} | ${escapeHtml(doc.status)}`)
     .join("\n");
 
   return [
@@ -1106,15 +1108,15 @@ function renderVisuals() {
     const feed = [...state.documents].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt?.localeCompare(a.createdAt)).slice(0, 12);
     els.transactionFeed.innerHTML = feed.length
       ? feed.map((doc, index) => `
-        <article class="txn-item ${doc.flow || "expense"}" style="animation-delay:${index * 45}ms">
+        <article class="txn-item ${escapeHtml(doc.flow || "expense")}" style="animation-delay:${index * 45}ms">
           <span class="txn-icon">${doc.flow === "income" ? "💚" : "💸"}</span>
           <div class="txn-body">
             <strong>${escapeHtml(doc.vendor)}</strong>
-            <small>${doc.date} · ${escapeHtml(doc.category)} · ${escapeHtml(doc.type || "Transaction")}</small>
+            <small>${escapeHtml(doc.date)} · ${escapeHtml(doc.category)} · ${escapeHtml(doc.type || "Transaction")}</small>
           </div>
           <div class="txn-meta">
             <strong class="${doc.flow === "income" ? "amt-in" : "amt-out"}">${doc.flow === "income" ? "+" : "−"}${rupees(doc.amount)}</strong>
-            <span class="status ${doc.status}">${doc.status}</span>
+            <span class="status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span>
           </div>
         </article>
       `).join("")
@@ -1219,7 +1221,7 @@ function renderCategoryChart() {
       const hue = hues[index % hues.length];
       return `
       <div class="chart-row" style="animation-delay:${index * 60}ms">
-        <header><span>${category}</span><strong>${rupees(total)}</strong></header>
+        <header><span>${escapeHtml(category)}</span><strong>${rupees(total)}</strong></header>
         <div class="bar"><span style="width:${Math.max(8, (total / max) * 100)}%;animation-delay:${index * 80}ms;background:linear-gradient(90deg,hsl(${hue},80%,55%),hsl(${hue + 40},70%,60%)"></span></div>
       </div>
     `;
@@ -1236,10 +1238,10 @@ function renderRecentTable() {
         <td>${escapeHtml(doc.vendor)}</td>
         <td>${escapeHtml(doc.type)}</td>
         <td>${escapeHtml(doc.category)}</td>
-        <td>${doc.date}</td>
+        <td>${escapeHtml(doc.date)}</td>
         <td>${rupees(doc.amount)}</td>
-        <td><span class="flow ${doc.flow || "expense"}">${doc.flow || "expense"}</span></td>
-        <td><span class="status ${doc.status}">${doc.status}</span></td>
+        <td><span class="flow ${escapeHtml(doc.flow || "expense")}">${escapeHtml(doc.flow || "expense")}</span></td>
+        <td><span class="status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span></td>
       </tr>
     `);
 
@@ -1271,9 +1273,9 @@ function renderDocuments() {
         <header>
           <div>
             <h4>${escapeHtml(doc.vendor)}</h4>
-            <small>${doc.type} · ${doc.date}</small>
+            <small>${escapeHtml(doc.type)} · ${escapeHtml(doc.date)}</small>
           </div>
-          <span class="status ${doc.status}">${doc.status}</span>
+          <span class="status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span>
         </header>
         <div class="document-meta">
           <div><small>Category</small><strong>${escapeHtml(doc.category)}</strong></div>
@@ -1283,8 +1285,8 @@ function renderDocuments() {
         </div>
         <small>${escapeHtml(doc.notes || "No notes available.")}</small>
         <div class="document-actions">
-          ${doc.status === "pending" ? `<button type="button" data-action="paid" data-id="${doc.id}">Mark paid</button>` : ""}
-          <button type="button" data-action="delete" data-id="${doc.id}">Remove</button>
+          ${doc.status === "pending" ? `<button type="button" data-action="paid" data-id="${escapeHtml(doc.id)}">Mark paid</button>` : ""}
+          <button type="button" data-action="delete" data-id="${escapeHtml(doc.id)}">Remove</button>
         </div>
       </article>
     `).join("")}`
@@ -1378,7 +1380,7 @@ function exportReport() {
     ...Object.entries(totals).map(([category, total]) => `- ${category}: ${rupees(total)}`),
     "",
     "Documents",
-    ...state.documents.map((doc) => `- ${doc.date} | ${doc.vendor} | ${doc.category} | ${rupees(doc.amount)} | ${doc.flow || "expense"} | ${doc.status}`)
+    ...state.documents.map((doc) => `- ${doc.date} | ${doc.vendor} | ${doc.category} | ${rupees(doc.amount)} | ${escapeHtml(doc.flow || "expense")} | ${escapeHtml(doc.status)}`)
   ];
   download(`paperpilot-summary-${Date.now()}.txt`, lines.join("\n"), "text/plain");
 }
@@ -1480,7 +1482,7 @@ function answerQuestion(question) {
   }
 
   if (q.includes("private") || q.includes("privacy") || q.includes("cloud") || q.includes("upload")) {
-    return "PaperPilot keeps everything in your browser localStorage. No server upload, no OCR API, no account. Your data stays on this device unless you export it yourself.";
+    return "Device mode stores records in your browser. Cloud mode stores your records and notes in your account. Optional online AI sends context to your chosen provider.";
   }
 
   if (q.includes("health") || q.includes("score") || q.includes("analysis")) {
@@ -1993,3 +1995,9 @@ if (dashboardView) {
 }
 
 render();
+
+document.querySelector('#retrySave').onclick=saveCloud;
+if(cloudMode) {
+  document.querySelector('#accountLink').hidden=true;
+  void openCloud();
+}

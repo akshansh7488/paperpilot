@@ -17,6 +17,7 @@
       <span class="orb orb-3"></span>
     </div>
     <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
+    <div id="cloudBar" hidden><strong id="accountLabel">Cloud workspace</strong> <span role="status" id="cloudStatus">Loading records…</span> <button type="button" id="retrySave">Retry save</button> <a target="_top" href="/signout-with-chatgpt?return_to=%2Faccount">Sign out</a></div>
     <div class="app-shell">
       <aside class="sidebar" aria-label="Primary navigation">
         <div class="brand">
@@ -63,7 +64,7 @@
             <p class="eyebrow">Small business document automation</p>
             <h2 id="viewTitle">Dashboard</h2>
           </div>
-          <div class="topbar-actions">
+          <div class="topbar-actions"><a class="ghost-button" id="accountLink" href="https://paperpilot-workspace.nearchair9.chatgpt.site/account">Sign in / Create account</a>
             <button class="icon-button" id="loadSamplesBtn" type="button" title="Load sample documents">Samples</button>
             <button class="ghost-button danger-button" id="clearDataBtn" type="button">Clear data</button>
             <button class="primary-button" id="exportCsvBtn" type="button">Export CSV</button>
@@ -74,12 +75,12 @@
           <section class="hero-band">
             <div>
               <div class="hero-badges">
-                <span class="badge badge-private">🔒 100% on-device</span>
+                <span class="badge badge-private">Local or cloud workspace</span>
                 <span class="badge badge-india">🇮🇳 Built for Indian SMBs</span>
               </div>
-              <span class="mini-label">Not another cloud receipt scanner</span>
-              <h3>Your private paperwork coach — no upload, no account, no AI bill.</h3>
-              <p>PaperPilot turns WhatsApp receipts, UPI slips, and bank CSVs into organized records with due timelines, what-if planning, and persona-aware coaching — all inside your browser.</p>
+              <span class="mini-label">Receipts &amp; transactions</span>
+              <h3>Get your books ready for month-end.</h3>
+              <p>PaperPilot turns WhatsApp receipts, UPI slips, and bank CSVs into organized records with due timelines, what-if planning, and persona-aware coaching.</p>
             </div>
             <div class="hero-actions">
               <button class="primary-button" id="heroUploadBtn" type="button">Import transactions</button>
@@ -340,11 +341,12 @@
             </section>
           </div>
 
+          <section class="panel close-review"><h3>Month-end review</h3><label>Reporting month <input type="month" id="closeMonth"></label><p id="closeSummary"></p><ul id="closeIssues"></ul><button class="ghost-button" id="closeExport">Export accountant handoff</button><p>Includes transaction fields and review flags. Private notes and pasted messages are excluded.</p></section>
           <section class="panel privacy-pledge">
             <div class="privacy-icon" aria-hidden="true">🛡️</div>
             <div>
               <h3>Privacy pledge</h3>
-              <p>Your receipts never leave this device. No cloud OCR, no training data, no sign-up wall. PaperPilot is paperwork automation you can audit yourself — open source and offline-first by design.</p>
+              <p>Device mode saves records in this browser. Cloud mode stores records, including notes, in your account. Optional online AI sends transaction context to your chosen provider.</p>
             </div>
           </section>
         </section>
@@ -472,6 +474,7 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="./cloud.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
