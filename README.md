@@ -5,9 +5,10 @@ A child-first public website and prototype workflow for speech-support conversat
 ## What ships in this repository
 
 - Responsive public Speak AI website with an interactive, client-side fictional sample report.
-- FastAPI proof of concept for optional audio-feature analysis under `backend/`.
+- A FastAPI account service that hosts the website and keeps each guardian's workspace separate.
+- Guardian-approved child profile metadata and optional non-audio draft notes, with profile and account deletion controls.
 - Competitive research, model strategy, validation plan, and product gap analysis in [`research/COMPETITIVE_RESEARCH.md`](research/COMPETITIVE_RESEARCH.md).
-- `render.yaml` for a simple public web deployment.
+- `render.yaml` Blueprint for a same-origin Render web service and private Render Postgres database.
 
 ## Local website
 
@@ -18,7 +19,7 @@ npm start
 
 `npm run check` verifies both browser JavaScript and the web server syntax.
 
-## Local API prototype
+## Local account service
 
 ```bash
 cd backend
@@ -28,11 +29,21 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-The backend is intentionally a proof of concept. Do not connect real child audio or make clinical claims until consent, security, validation, clinician review, and model governance requirements described in the research brief are implemented.
+Open `http://127.0.0.1:8000` to use the same-origin account experience. The default local database is `speak_ai_local.db`; it is ignored by Git. Set `JWT_SECRET` before using a non-local environment.
 
-## Deploy
+The account preview stores an adult email, display name, password hash, consent receipt, guardian-confirmed child nickname/age band/language, and the draft notes a guardian chooses to save. It does **not** store child audio, audio-derived signals, or a diagnosis. Guardians can remove a profile and its draft notes, or delete their account and related preview data.
 
-The project contains `render.yaml`. After pushing to GitHub, import the repository into Render as a Blueprint or web service. The public site has no server-side analytics, uploads, or waitlist submission in its current demo state.
+## Cloud deploy
+
+`render.yaml` deploys a Python web service and Render Postgres in Singapore. The database is reached only through Render's private network, while users interact with one public, same-origin website. The platform generates the session-signing secret during the Blueprint sync; it is not committed to this repository.
+
+The included `free` Postgres plan is suitable only for a time-limited preview and expires after 30 days. Move to a paid managed database with backups, a reviewed retention schedule, encryption/key-management plan, and a privacy/legal review before collecting real child records.
+
+Render provides an `onrender.com` address on initial deployment. To use a `.com`, provide a domain you already own and access to its DNS provider; then add it as a Render custom domain and verify the DNS records. A `.com` cannot be registered or claimed from this repository.
+
+## Owner contact
+
+Akshanksh — [akshanshrajput1@gmail.com](mailto:akshanshrajput1@gmail.com)
 
 ## Principles
 

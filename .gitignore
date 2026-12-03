@@ -9,3 +9,4 @@ exports/
 private-data/
 backend/__pycache__/
 backend/.venv/
+speak_ai_local.db

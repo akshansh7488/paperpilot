@@ -1,4 +1,4 @@
-# Speak AI API
+# Speak AI account API
 
 Run the API locally:
 
@@ -10,6 +10,6 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-`POST /v1/assessments` accepts multipart `audio`, `task`, `language`, and a required `guardian_consent=true`. It extracts descriptive duration, voiced-audio ratio, pause ratio, and pitch range. Install Whisper to enable optional transcription.
+The API hosts the public site and provides account, session, child-profile, and draft-assessment endpoints. Sessions use same-origin HTTP-only cookies plus a CSRF token. Records are scoped to the authenticated account.
 
-This project is decision support only. It deliberately does **not** return a diagnosis, severity label, child/adult prediction, or clinical score. Validate models on representative, consented child-speech data and require clinician review before any clinical deployment.
+Cloud preview data is limited to account details, guardian-confirmed child profile metadata, and non-audio assessment notes. Audio upload/storage is deliberately disabled until encrypted media storage, retention/deletion controls, representative model validation, and clinician-review governance are ready.

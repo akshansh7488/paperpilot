@@ -94,13 +94,143 @@ $$('.tab').forEach((tab) => tab.addEventListener("click", () => {
   requestAnimationFrame(() => $("#audiencePanel").classList.add("panel-refresh"));
 }));
 
-$("#pilotForm").addEventListener("submit", (event) => {
+const accountModal = $("#accountModal");
+let authMode = "login";
+let accountState = null;
+
+function readCookie(name) {
+  const item = document.cookie.split("; ").find((value) => value.startsWith(`${name}=`));
+  return item ? decodeURIComponent(item.split("=").slice(1).join("=")) : "";
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+}
+
+async function api(path, options = {}) {
+  const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) };
+  if (options.method && options.method !== "GET") headers["X-CSRF-Token"] = readCookie("speak_csrf");
+  const response = await fetch(path, { credentials: "same-origin", ...options, headers });
+  const contentType = response.headers.get("content-type") || "";
+  const payload = contentType.includes("application/json") ? await response.json() : null;
+  if (!response.ok) throw new Error(payload?.detail || "Something went wrong. Please try again.");
+  return payload;
+}
+
+function showAccountModal() {
+  if (accountState) { $("#workspace").scrollIntoView({ behavior: "smooth" }); return; }
+  accountModal.showModal();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const register = mode === "register";
+  $$(".auth-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.authMode === mode));
+  $$(".auth-register").forEach((field) => { field.hidden = !register; });
+  $("#authTitle").textContent = register ? "Create your private workspace" : "Sign in to Speak AI";
+  $("#authCopy").textContent = register ? "Use your own secure account to keep profiles and draft notes together." : "Access your private profiles and saved draft notes.";
+  $("#authSubmit").textContent = register ? "Create secure account" : "Sign in securely";
+  $("#authPassword").autocomplete = register ? "new-password" : "current-password";
+  $("#authError").textContent = "";
+}
+
+function renderAccount(data) {
+  accountState = data;
+  $("#accountButton").textContent = data.user.display_name;
+  $("#workspace").hidden = false;
+  $("#accountName").textContent = data.user.display_name;
+  $("#profileCount").textContent = data.children.length ? `${data.children.length} private profile${data.children.length === 1 ? "" : "s"}` : "No profiles yet";
+  const recordsByChild = data.assessments.reduce((grouped, record) => ({ ...grouped, [record.child_id]: [...(grouped[record.child_id] || []), record] }), {});
+  $("#profileList").innerHTML = data.children.length ? data.children.map((child) => {
+    const records = recordsByChild[child.id] || [];
+    return `<article class="profile-card"><div class="profile-card-head"><div><span class="profile-initial">${escapeHtml(child.nickname.slice(0, 1).toUpperCase())}</span><div><h4>${escapeHtml(child.nickname)}</h4><p>${escapeHtml(child.age_band)} years · ${escapeHtml(child.preferred_language)}</p></div></div><button class="delete-profile" data-delete-child="${child.id}" aria-label="Remove ${escapeHtml(child.nickname)}">×</button></div><div class="record-summary"><b>${records.length}</b><span>saved draft${records.length === 1 ? "" : "s"}</span><small>Audio storage is off</small></div><form class="assessment-form" data-child-id="${child.id}"><label>Save a planned activity<select name="task"><option value="picture_description">Picture description</option><option value="story_retell">Story retell</option><option value="read_aloud">Read aloud</option><option value="target_word_practice">Target-word practice</option></select></label><label>Private note <input name="note" maxlength="1000" placeholder="Optional context for this draft"></label><button class="text-save" type="submit">Save draft</button></form></article>`;
+  }).join("") : `<div class="empty-profiles"><span>✦</span><h4>Your workspace is ready.</h4><p>Add a guardian-confirmed child profile when you are ready. No audio is stored here.</p></div>`;
+  $$("[data-delete-child]").forEach((button) => button.addEventListener("click", deleteChild));
+  $$(".assessment-form").forEach((form) => form.addEventListener("submit", saveAssessment));
+}
+
+async function loadAccount() {
+  try {
+    const data = await api("/api/me");
+    renderAccount(data);
+  } catch (error) {
+    if (!/sign in|session|account/i.test(error.message)) showToast("Your cloud workspace could not be loaded right now.");
+  }
+}
+
+async function deleteChild(event) {
+  const childId = event.currentTarget.dataset.deleteChild;
+  if (!window.confirm("Remove this profile and its saved draft notes?")) return;
+  try {
+    await api(`/api/children/${childId}`, { method: "DELETE" });
+    await loadAccount();
+    showToast("Private profile removed.");
+  } catch (error) { showToast(error.message); }
+}
+
+async function saveAssessment(event) {
   event.preventDefault();
-  const email = $("#email").value.trim();
-  if (!email) return;
-  $("#formMessage").textContent = "Thanks — your pilot interest is recorded in this browser demo. Connect this form to your secure waitlist service before launch.";
-  showToast("Thanks for exploring Speak AI. Your demo form was not sent anywhere.");
-  event.currentTarget.reset();
+  const form = event.currentTarget;
+  try {
+    await api(`/api/children/${form.dataset.childId}/assessments`, { method: "POST", body: JSON.stringify({ task: form.task.value, note: form.note.value }) });
+    await loadAccount();
+    showToast("Draft activity saved to this private workspace.");
+  } catch (error) { showToast(error.message); }
+}
+
+$("#accountButton").addEventListener("click", showAccountModal);
+$("#closeAccount").addEventListener("click", () => accountModal.close());
+accountModal.addEventListener("click", (event) => { if (event.target === accountModal) accountModal.close(); });
+$$('[data-auth-mode]').forEach((tab) => tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode)));
+
+$("#authForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = $("#authError");
+  error.textContent = "";
+  const register = authMode === "register";
+  const payload = register ? { email: $("#authEmail").value, password: $("#authPassword").value, display_name: $("#authName").value, privacy_consent: $("#authConsent").checked } : { email: $("#authEmail").value, password: $("#authPassword").value };
+  try {
+    await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: JSON.stringify(payload) });
+    accountModal.close();
+    event.currentTarget.reset();
+    await loadAccount();
+    $("#workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast(register ? "Your private workspace is ready." : "Signed in securely.");
+  } catch (requestError) { error.textContent = requestError.message; }
+});
+
+$("#childForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await api("/api/children", { method: "POST", body: JSON.stringify({ nickname: $("#childNickname").value, age_band: $("#childAgeBand").value, preferred_language: $("#childLanguage").value, guardian_confirmed: $("#guardianConfirm").checked }) });
+    event.currentTarget.reset();
+    await loadAccount();
+    showToast("Private profile saved. Audio remains off in this preview.");
+  } catch (error) { showToast(error.message); }
+});
+
+$("#logoutButton").addEventListener("click", async () => {
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+    accountState = null;
+    $("#workspace").hidden = true;
+    $("#accountButton").textContent = "Sign in";
+    showToast("Signed out of your private workspace.");
+  } catch (error) { showToast(error.message); }
+});
+
+$("#deleteAccountButton").addEventListener("click", async () => {
+  const password = window.prompt("To permanently delete your Speak AI preview account, profiles, and draft notes, enter your password.");
+  if (password === null) return;
+  if (!password) { showToast("Account deletion was cancelled. No data was removed."); return; }
+  if (!window.confirm("This permanently deletes your account and all saved profiles and draft notes. Continue?")) return;
+  try {
+    await api("/api/account", { method: "DELETE", body: JSON.stringify({ password }) });
+    accountState = null;
+    $("#workspace").hidden = true;
+    $("#accountButton").textContent = "Sign in";
+    showToast("Your preview account and saved data were deleted.");
+  } catch (error) { showToast(error.message); }
 });
 
 $("#navToggle").addEventListener("click", () => {
@@ -117,3 +247,4 @@ $$('#siteNav a').forEach((link) => link.addEventListener("click", () => {
 }));
 
 $("#year").textContent = new Date().getFullYear();
+loadAccount();
