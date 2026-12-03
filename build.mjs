@@ -3,6 +3,7 @@ const assets={};
 for(const [path,file,type] of [
   ['/','index.html','text/html'],['/app.js','app.js','text/javascript'],['/styles.css','styles.css','text/css'],
   ['/account','account.html','text/html'],['/account.css','account.css','text/css'],['/cloud.js','cloud.js','text/javascript'],
+  ['/books.js','books.js','text/javascript'],
   ['/sample-transactions.csv','sample-transactions.csv','text/csv']
 ]) assets[path]=[type,await readFile(file,'utf8')];
 const worker=await readFile('worker.mjs','utf8');

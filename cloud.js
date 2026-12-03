@@ -1,4 +1,5 @@
 const cloudMode = new URLSearchParams(location.search).get('workspace') === 'cloud';
+let books = {files:[],entries:[]};
 let revision = null;
 let writing = false;
 let dirty = false;
@@ -11,7 +12,7 @@ async function saveCloud() {
     while(dirty) {
       dirty=false;
       cloudStatus('Saving to your account…');
-      const response=await fetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,records:state.documents})});
+      const response=await fetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,records:state.documents,books})});
       const body=await response.json();
       if(!response.ok) {conflict=response.status===409;throw Error(body.error || 'Save failed.');}
       revision=body.revision;
@@ -31,6 +32,7 @@ async function openCloud() {
     if(!response.ok) throw Error('Could not load your records.');
     const body=await response.json();
     state.documents=body.records;
+    books=body.books;
     revision=body.revision;
     document.querySelector('#accountLabel').textContent=body.email || 'Cloud workspace';
     cloudStatus('Saved to your account');

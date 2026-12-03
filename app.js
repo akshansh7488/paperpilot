@@ -448,7 +448,7 @@ function clearData() {
     return;
   }
 
-  if (!window.confirm("Clear all records in this workspace?")) return;
+  if (!window.confirm("Clear all dashboard transaction records? Archived CSV files and party ledgers are kept.")) return;
 
   state.documents = [];
   if (cloudMode) persist(); else localStorage.removeItem(STORAGE_KEY);
@@ -556,6 +556,7 @@ function extractDocument(text) {
 }
 
 function render() {
+  renderBooks();
   renderClose();
   renderMetrics();
   renderVisuals();
@@ -1554,7 +1555,16 @@ async function handleFile(file) {
 
   const text = await file.text();
   if (extension === "csv") {
-    importRows(parseCsv(text));
+    let original;
+    if (cloudMode) {
+      if(file.size>1000000) {showToast("This file exceeds the account storage limit.", "error");return;}
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      let binary="";
+      for(const byte of bytes) binary+=String.fromCharCode(byte);
+      original={name:file.name,bytes:btoa(binary),date:new Date().toISOString()};
+      if(books.files.some(f=>f.bytes===original.bytes)) {showToast("This CSV has already been imported.", "error");return;}
+    }
+    importRows(parseCsv(text), original);
     return;
   }
 
@@ -1637,7 +1647,7 @@ function normalizeKey(key) {
     .replace(/^_|_$/g, "");
 }
 
-function importRows(rows, { replace = true } = {}) {
+function importRows(rows, original) {
   const docs = rows
     .map(rowToDocument)
     .filter((doc) => doc.vendor !== "Unknown vendor" || doc.amount > 0);
@@ -1647,13 +1657,17 @@ function importRows(rows, { replace = true } = {}) {
     return;
   }
 
-  state.documents = replace ? docs : [...docs, ...state.documents];
+  const combined=[...docs,...state.documents];
+  const files=original ? [{...original,rows:docs.length},...books.files] : books.files;
+  if(cloudMode && !fitsWorkspace(combined,{...books,files})) return;
+  books.files=files;
+  state.documents=combined;
   resetFilters();
   const saved = persist();
   render();
   flashDropzone();
   showToast(saved
-    ? `${docs.length.toLocaleString("en-IN")} transaction record(s) imported. Current results show this file only.`
+    ? `${docs.length.toLocaleString("en-IN")} transaction record(s) imported. Added to your transaction history.`
     : `${docs.length.toLocaleString("en-IN")} record(s) imported for this session. File is too large for browser storage.`,
     saved ? "success" : "error");
   burstSparkles(window.innerWidth / 2, window.innerHeight * 0.35);
@@ -1825,11 +1839,11 @@ els.saveDocBtn.addEventListener("click", saveDraft);
 
 els.loadSamplesBtn.addEventListener("click", () => {
   const docs = loadSampleDocuments();
-  state.documents = docs;
+  state.documents = [...docs,...state.documents];
   resetFilters();
   persist();
   render();
-  showToast(`${docs.length} sample transactions loaded. Current results show samples only.`);
+  showToast(`${docs.length} sample transactions loaded. Added to your history.`);
   burstSparkles(window.innerWidth / 2, window.innerHeight * 0.3);
 });
 

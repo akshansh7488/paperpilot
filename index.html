@@ -352,6 +352,16 @@
         </section>
 
         <section class="view" id="documentsView">
+          <section class="panel"><h3>CSV file history</h3><p>Account imports keep the original CSV and append transactions to your history.</p><div id="fileHistory"></div></section>
+          <section class="panel"><h3>Party ledger</h3><p>Track credit and repayments for a customer or supplier.</p>
+          <a id="ledgerLogin" href="https://paperpilot-workspace.nearchair9.chatgpt.site/account">Sign in to keep a ledger</a>
+          <div id="ledgerControls" hidden><form id="ledgerForm" class="ledger-form">
+          <label>Party name<input name="party" list="knownParties" required maxlength="100"></label><datalist id="knownParties"></datalist>
+          <label>Entry<select name="direction"><option value="gave">You gave</option><option value="got">You got</option></select></label>
+          <label>Amount (₹)<input name="amount" type="number" min=".01" max="999999999" step=".01" required></label>
+          <label>Date<input name="date" type="date" required></label>
+          <label>Note (optional)<input name="note" maxlength="300"></label><button class="primary-button">Add entry</button></form>
+          <label>View statement <select id="partyFilter"></select></label><strong id="partyBalance"></strong><div id="partyEntries"></div><button type="button" class="ghost-button" id="partyExport">Download statement CSV</button></div></section>
           <section class="panel">
             <div class="toolbar">
               <input id="searchInput" type="search" placeholder="Search vendor, category, notes..." />
@@ -451,7 +461,7 @@
             </div>
           </section>
         </section>
-      </main>
+      <footer class="owner-contact">PaperPilot owner · Akshanksh · <a href="mailto:akshanshrajput1@gmail.com">akshanshrajput1@gmail.com</a></footer></main>
     </div>
 
     <dialog id="reviewDialog">
@@ -475,6 +485,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="./cloud.js"></script>
+    <script src="./books.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
