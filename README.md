@@ -1,130 +1,42 @@
-# PaperPilot
+# Speak AI
 
-PaperPilot organizes receipts, WhatsApp payment messages and transaction exports for Indian small businesses. Open the [public workspace](https://paperpilot-workspace.nearchair9.chatgpt.site/) or [sign in and create your account](https://paperpilot-workspace.nearchair9.chatgpt.site/account).
+A child-first public website and prototype workflow for speech-support conversations. It demonstrates a privacy-safe, fictional reporting experience for families and clinicians; it is **not a diagnostic service**.
 
-## Accounts and storage
+## What ships in this repository
 
-Continue on this device for the original browser-local workflow. Sign in with ChatGPT to create a separate cloud workspace. Signed-in records and notes save to a per-user Cloudflare D1 row. Look for “Saved to your account” before switching devices. A revision check rejects stale writes. Export unsaved edits before reloading a conflicted session. The cloud limit is 1.5 MB per workspace. On a shared device, sign out using the cloud toolbar. Existing device records can be exported as CSV and imported into an empty cloud workspace.
+- Responsive public Speak AI website with an interactive, client-side fictional sample report.
+- FastAPI proof of concept for optional audio-feature analysis under `backend/`.
+- Competitive research, model strategy, validation plan, and product gap analysis in [`research/COMPETITIVE_RESEARCH.md`](research/COMPETITIVE_RESEARCH.md).
+- `render.yaml` for a simple public web deployment.
 
-## Month-end review
-
-In Pilot, select the reporting month to inspect pending bills and entries sharing a vendor, date, amount and flow. Export the accountant handoff for the full month. It omits the raw notes field. Review vendor names and categories before sharing them. See [product research](RESEARCH.md) for the comparison and remaining gaps.
-
-## Why PaperPilot
-
-Small businesses often manage invoices, bills, and bank exports manually in WhatsApp chats, folders, notebooks, or scattered spreadsheets. PaperPilot reduces that manual work by turning unstructured paperwork into structured records that can be searched, filtered, analyzed, and exported.
-
-## Features
-
-### Core workflow
-- Import receipt or invoice text (including messy WhatsApp forwards)
-- Import transaction files in CSV, JSON, XLSX, or XLS format
-- Extract vendor, date, amount, document type, category, and payment status
-- Review extracted fields before saving
-- Dashboard with income, spend, net balance, pending bills, and duplicate-risk score
-- Search, filter, export CSV and text reports
-- Offline-first local storage
-
-### PaperPilot exclusives (Pilot Deck)
-- **Business personas** — tailored savings targets and coaching for your business type
-- **Audit readiness score** — completeness, due discipline, duplicate hygiene, savings vs target
-- **Bill due timeline** — 14-day visual runway for pending payments
-- **What-if simulator** — model expense cuts and income boosts before you act
-- **Vendor pulse** — recurring vendor detection and spend concentration
-- **Storage choice** — browser-local or account-backed cloud workspace
-- **WhatsApp paste mode** — optimized for forwarded Indian receipt text
-- **On-device finance coach** — deterministic Q&A (not a paid LLM API)
-- **Optional Gen AI** — Ollama (local) or OpenAI-compatible APIs with document-aware context
-
-## Quick Start
+## Local website
 
 ```bash
-cd paperpilot
 npm start
+# Open http://127.0.0.1:8787
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787)
+`npm run check` verifies both browser JavaScript and the web server syntax.
 
-The built-in server also **proxies online AI API keys** (OpenAI, OpenRouter, Groq, etc.) so they work from the browser.
+## Local API prototype
 
-Alternatively, open `index.html` directly for offline-only use (Gen AI online keys require `npm start`).
-
-## Gen AI setup (optional)
-
-PaperPilot works fully offline with rule-based coaching. To enable **generative AI with an online API key**:
-
-1. Run `npm start` and open **http://127.0.0.1:8787** (required for online keys)
-2. Go to **More → AI settings**
-3. Check **Enable Gen AI assistant**
-4. Choose provider and paste your **API key**
-5. Click **Test connection** → **Save**
-
-### Supported online providers
-
-| Provider | Base URL (auto-filled) | Get key |
-|----------|----------------------|---------|
-| Groq (Llama 3.3) | `https://api.groq.com/openai/v1` | console.groq.com |
-| xAI (Grok 2) | `https://api.x.ai/v1` | console.x.ai |
-| OpenAI | `https://api.openai.com/v1` | platform.openai.com |
-| OpenRouter | `https://openrouter.ai/api/v1` | openrouter.ai/keys |
-| Custom | Any OpenAI-compatible `/v1` URL | Your provider |
-
-Online requests route through a **local proxy** on the same server (fixes browser CORS). Your key stays in browser `localStorage` only.
-
-## Transaction Import Format
-
-PaperPilot can import rows with common columns such as:
-
-- `date`, `transaction_date`, `txn_date`
-- `vendor`, `merchant`, `payee`, `party`
-- `description`, `narration`, `details`
-- `amount`, `total`, `debit`, `withdrawal`, `credit`, `deposit`, `income`
-- `category`
-- `status`, `payment_status`
-- `flow`, `transaction_type`, `direction`
-
-Example:
-
-```csv
-date,vendor,description,amount,category,status,flow
-2026-03-05,March Coaching Fees,Student fee collection,52000,Revenue,paid,income
-2026-03-01,Green Plaza Workspace,Monthly office rent,18500,Rent,pending,expense
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 ```
 
-For XLSX/XLS files, the browser loads SheetJS from a CDN. If you are offline, export the spreadsheet as CSV and upload the CSV instead.
+The backend is intentionally a proof of concept. Do not connect real child audio or make clinical claims until consent, security, validation, clinician review, and model governance requirements described in the research brief are implemented.
 
-## Project Structure
+## Deploy
 
-```text
-paperpilot/
-  index.html
-  styles.css
-  app.js
-  sample-transactions.csv
-  README.md
-  ROADMAP.md
-  CONTRIBUTING.md
-  LICENSE
-```
+The project contains `render.yaml`. After pushing to GitHub, import the repository into Render as a Blueprint or web service. The public site has no server-side analytics, uploads, or waitlist submission in its current demo state.
 
-## Advanced Architecture
+## Principles
 
-The project can be extended into a production-grade platform with:
-
-- Frontend: Next.js, TypeScript, Tailwind CSS
-- Backend: FastAPI or Node.js
-- Database: PostgreSQL with Prisma or SQLAlchemy
-- OCR: Tesseract, Google Vision, AWS Textract, or Azure Form Recognizer
-- AI: LLM-based extraction, embeddings, and document Q&A
-- Storage: Supabase Storage, S3, or Cloudflare R2
-- Auth: NextAuth, Clerk, or JWT auth
-- Background jobs: Redis queues for OCR and report generation
-- Deployment: Vercel, Render/Railway, Neon/Supabase
-
-## Placement Resume Pitch
-
-Built PaperPilot, an open-source paperwork automation platform that imports receipts, invoices, and transaction spreadsheets; extracts structured financial data; analyzes income, expenses, savings rate, and bill due risks; auto-classifies records; supports document Q&A; and exports business reports through a responsive animated browser interface.
-
-## License
-
-MIT License. See `LICENSE`.
+1. A model can support a clinician; it cannot replace professional judgement.
+2. A transcript is not a speech assessment.
+3. A low-confidence sample should ask for review or re-recording—not create a confident score.
+4. Child data requires explicit adult consent, least-privilege access, retention/deletion controls, and continuous validation.

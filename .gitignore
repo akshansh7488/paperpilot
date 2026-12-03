@@ -7,3 +7,5 @@ build/
 *.log
 exports/
 private-data/
+backend/__pycache__/
+backend/.venv/

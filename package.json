@@ -1,9 +1,8 @@
 {
-  "name": "paperpilot",
-  "version": "1.0.0",
+  "name": "speak-ai-child-speech",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node server.mjs"
-  }
+  "scripts": { "start": "node server.mjs", "check": "node --check app.js && node --check server.mjs", "build": "node scripts/build.mjs" },
+  "engines": { "node": ">=20" }
 }

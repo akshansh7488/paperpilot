@@ -1,27 +1,19 @@
-# Contributing to PaperPilot
+# Contributing to Speak AI
 
-Thanks for considering a contribution.
+Thanks for helping improve child-first speech support.
 
-## Good First Issues
+## Development principles
 
-- Add more sample transaction files
-- Improve category detection rules
-- Add more assistant questions
-- Add dark mode
-- Add print-friendly report layout
-- Add tests for CSV parsing
+- Do not present generated audio signals as diagnoses or severity labels.
+- Do not commit real child audio, transcripts, identifiers, or clinical records.
+- Keep the public website in no-upload demo mode unless a reviewed consent and secure data lifecycle are implemented.
+- Document an intended use, limitations, data source, and evaluation change for every model or scoring change.
+- Treat language, dialect, acoustic setting, and age band as evaluation dimensions—not optional metadata.
 
-## Development Notes
+## Product contributions
 
-The current version is intentionally dependency-light and runs directly in the browser. Keep changes simple, readable, and useful for real small-business paperwork workflows.
+Useful contributions include accessible UI improvements, task-protocol design, clinician-review workflows, test fixtures made from non-sensitive or synthetic audio, multilingual prompt packs with expert review, and reproducible model evaluation.
 
-## Code Style
+## Before proposing a model feature
 
-- Use clear function names
-- Prefer small functions
-- Keep UI copy concise
-- Avoid committing generated reports or private transaction files
-
-## Privacy
-
-Do not commit real invoices, real bank statements, real customer data, or private business records.
+Read [`research/COMPETITIVE_RESEARCH.md`](research/COMPETITIVE_RESEARCH.md). Include the target user, decision supported, representative evaluation set, baseline, failure modes, subgroup reporting plan, and human-override experience.

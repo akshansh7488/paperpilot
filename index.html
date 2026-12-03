@@ -2,479 +2,102 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0f17" />
-    <title>PaperPilot | Private Paperwork Coach for Indian SMBs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Speak AI is a child-first, clinician-supported speech screening and progress platform." />
+    <meta name="theme-color" content="#153d36" />
+    <title>Speak AI — Every young voice deserves to be heard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="ambient-bg" aria-hidden="true">
-      <span class="orb orb-1"></span>
-      <span class="orb orb-2"></span>
-      <span class="orb orb-3"></span>
-    </div>
-    <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
-    <div id="cloudBar" hidden><strong id="accountLabel">Cloud workspace</strong> <span role="status" id="cloudStatus">Loading records…</span> <button type="button" id="retrySave">Retry save</button> <a target="_top" href="/signout-with-chatgpt?return_to=%2Faccount">Sign out</a></div>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Primary navigation">
-        <div class="brand">
-          <div class="brand-mark">P</div>
-          <div>
-            <h1>PaperPilot</h1>
-            <p>Private paperwork coach</p>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Speak AI home"><span class="brand-mark">S</span><span>Speak<span class="brand-ai">AI</span></span></a>
+      <nav aria-label="Main navigation" id="siteNav">
+        <a href="#how-it-works">How it works</a>
+        <a href="#for-everyone">For families &amp; clinicians</a>
+        <a href="#trust">Trust &amp; safety</a>
+        <a href="#research">Research</a>
+      </nav>
+      <div class="header-actions"><button class="text-link" data-open-demo>Try the demo</button><button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button><a class="button button-dark header-cta" href="#start">Join the pilot</a></div>
+    </header>
+
+    <main id="main">
+      <section class="hero section" id="top">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> CHILD-FIRST SPEECH SUPPORT</p>
+          <h1>Every young voice<br />deserves to be <em>heard.</em></h1>
+          <p class="hero-lede">A calm, clinician-supported way to capture speech samples, notice patterns, and help families take the next useful step.</p>
+          <div class="hero-actions"><button class="button button-coral" data-open-demo>Explore a safe demo <span>↗</span></button><a class="button button-quiet" href="#how-it-works">See how it works</a></div>
+          <div class="hero-proof"><div class="proof-avatars"><span>🧒</span><span>👧</span><span>🧑</span></div><p>Designed for caring adults and the professionals supporting them.</p></div>
+        </div>
+        <div class="hero-art reveal delay-1" aria-label="Illustration of a child speaking into a friendly Speak AI device" role="img">
+          <div class="sunburst"></div><div class="spark s1">✦</div><div class="spark s2">✦</div><div class="speech-bubble b1">hello!</div><div class="speech-bubble b2">💬</div>
+          <div class="art-card"><div class="card-top"><span class="recording-dot"></span><span>LISTENING WITH CARE</span><span>00:26</span></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-child"><div class="hair"></div><div class="head"><span class="eye left"></span><span class="eye right"></span><span class="smile"></span></div><div class="body"></div><div class="arm a-left"></div><div class="arm a-right"></div></div><div class="device"><div class="device-ring"></div><span>✦</span></div></div>
+          <div class="note-card note-one"><span>◔</span><div><small>GENTLE REMINDER</small><b>One clear recording<br />is plenty to start.</b></div></div>
+          <div class="note-card note-two"><span>✓</span><div><small>YOUR CHOICE</small><b>Review together</b></div></div>
+        </div>
+      </section>
+
+      <section class="trust-strip" aria-label="Platform principles"><span>Built for children</span><i></i><span>Made for real conversations</span><i></i><span>Clinician review always matters</span><i></i><span>Privacy by design</span></section>
+
+      <section class="section intro-grid" id="how-it-works">
+        <div class="section-intro reveal"><p class="eyebrow">A BETTER STARTING POINT</p><h2>Less guessing.<br /><em>More understanding.</em></h2></div>
+        <div class="intro-copy reveal delay-1"><p>Speech development is individual. Speak AI does not put a label on a child. It helps adults capture a consistent sample, understand what the signals may mean, and decide whether a conversation with a speech-language professional could help.</p><a class="underline-link" href="#trust">Why the distinction matters <span>→</span></a></div>
+      </section>
+
+      <section class="section steps">
+        <article class="step-card reveal"><span class="step-number">01</span><div class="step-icon coral-icon">⌁</div><h3>Choose a playful prompt</h3><p>Picture talk, story retell, or a familiar word game—matched to the child’s age and language.</p><div class="prompt-chips"><span>Tell a story</span><span>Name the picture</span><span>Read aloud</span></div></article>
+        <article class="step-card shift reveal delay-1"><span class="step-number">02</span><div class="step-icon yellow-icon">⌁</div><h3>Capture a clear sample</h3><p>Friendly recording guidance checks duration, background noise, and whether there is enough speech to review.</p><div class="sample-meter"><span></span><span></span><span></span><span></span><span></span><b>Good sample quality</b></div></article>
+        <article class="step-card reveal delay-2"><span class="step-number">03</span><div class="step-icon blue-icon">⌁</div><h3>Review patterns together</h3><p>See an understandable summary with confidence signals, clips, and next-step questions—not an automated diagnosis.</p><div class="report-lines"><i></i><i></i><i></i><i></i></div></article>
+      </section>
+
+      <section class="section demo-section" id="demo">
+        <div class="demo-intro reveal"><p class="eyebrow">INTERACTIVE PREVIEW</p><h2>See the experience<br /><em>before you share a sound.</em></h2><p>This uses a fictional sample created in your browser. No microphone, personal details, or child audio are collected.</p></div>
+        <div class="demo-console reveal delay-1">
+          <div class="console-top"><span class="live-label"><i></i> PRIVATE DEMO MODE</span><button class="reset-button" id="resetDemo" type="button">Reset</button></div>
+          <div class="demo-choices" id="demoChoices">
+            <div><label for="ageSelect">Child's age group</label><select id="ageSelect"><option value="4–5">4–5 years</option><option value="6–7">6–7 years</option><option value="8–9">8–9 years</option></select></div>
+            <div><label for="taskSelect">Sample activity</label><select id="taskSelect"><option value="Picture description">Picture description</option><option value="Story retell">Story retell</option><option value="Read aloud">Read aloud</option></select></div>
+          </div>
+          <div class="demo-placeholder" id="demoPlaceholder"><div class="placeholder-orbit"></div><div class="placeholder-mic">⌁</div><h3>Ready when you are</h3><p>Generate a fictional walkthrough of the reporting experience.</p><button class="button button-coral" id="runDemo">Generate sample insight <span>↗</span></button></div>
+          <div class="demo-loading" id="demoLoading" hidden><div class="loader-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Preparing a sample report…</b><p>Checking recording quality, speech rhythm, and transcript confidence.</p></div>
+          <div class="demo-results" id="demoResults" hidden>
+            <div class="result-head"><div><p class="eyebrow">FICTIONAL SAMPLE · <span id="resultTask">PICTURE DESCRIPTION</span></p><h3>Review-ready overview</h3></div><span class="sample-badge">DEMO ONLY</span></div>
+            <div class="quality-row"><div><span class="quality-icon">✓</span><div><b>Sample quality is sufficient</b><p>Clear voice and enough speech for a guided review.</p></div></div><button class="play-button" aria-label="Play fictional sample">▶</button></div>
+            <div class="signal-grid"><div><small>SPEAKING RHYTHM</small><strong id="rhythmValue">Steady</strong><span>Pattern to review with context</span></div><div><small>PAUSE PATTERN</small><strong id="pauseValue">Typical</strong><span>Observed in this fictional sample</span></div><div><small>TRANSCRIPT CONFIDENCE</small><strong id="confidenceValue">High</strong><span>Human review remains important</span></div></div>
+            <div class="insight-callout"><span>✦</span><p><b>A question to explore:</b> Is this rhythm similar during conversation, play, and reading? Comparing contexts is often more useful than a single score.</p></div>
+            <button class="text-link report-link" data-open-demo>Try another guided sample</button>
           </div>
         </div>
+      </section>
 
-        <nav class="nav-list">
-          <button class="nav-item active" data-view="dashboard" data-title="Dashboard" type="button">
-            <span class="nav-icon" aria-hidden="true">📊</span>
-            <span class="nav-label">Dashboard</span>
-          </button>
-          <button class="nav-item" data-view="pilot" data-title="Pilot Deck" type="button">
-            <span class="nav-icon" aria-hidden="true">🧭</span>
-            <span class="nav-label">Pilot</span>
-          </button>
-          <button class="nav-item" data-view="documents" data-title="Documents" type="button">
-            <span class="nav-icon" aria-hidden="true">📄</span>
-            <span class="nav-label">Docs</span>
-          </button>
-          <button class="nav-item" data-view="assistant" data-title="Ask documents" type="button">
-            <span class="nav-icon" aria-hidden="true">💬</span>
-            <span class="nav-label">Ask</span>
-          </button>
-          <button class="nav-item" data-view="settings" data-title="Workspace" type="button">
-            <span class="nav-icon" aria-hidden="true">⚙️</span>
-            <span class="nav-label">More</span>
-          </button>
-        </nav>
+      <section class="section audience-section" id="for-everyone">
+        <div class="audience-head reveal"><p class="eyebrow">MADE TO WORK TOGETHER</p><h2>Helpful at home.<br /><em>Useful in practice.</em></h2><div class="audience-tabs" role="tablist"><button class="tab active" data-audience="family" role="tab" aria-selected="true">For families</button><button class="tab" data-audience="clinician" role="tab" aria-selected="false">For clinicians</button></div></div>
+        <div class="audience-panel reveal delay-1" id="audiencePanel"><div class="audience-visual family-visual"><div class="window"><i></i><i></i><i></i><i></i></div><div class="book"></div><div class="family-person parent"><span></span></div><div class="family-person kid"><span></span></div></div><div class="audience-text"><p class="eyebrow" id="audienceEyebrow">FOR FAMILIES</p><h3 id="audienceTitle">A reassuring next step—not another thing to worry about.</h3><p id="audienceCopy">Use gentle prompts at a comfortable pace. Keep the recording, the notes, and the decision about what happens next in your hands.</p><ul id="audienceList"><li>Simple, plain-language explanations</li><li>Private practice ideas for everyday routines</li><li>Clear guidance on when to seek a professional view</li></ul><a class="button button-dark" href="#start" id="audienceCTA">Explore family support</a></div></div>
+      </section>
 
-        <div class="sidebar-card">
-          <span class="mini-label">Audit readiness</span>
-          <strong id="readinessScore">82%</strong>
-          <p id="personaHint">Pick a business persona in Pilot Deck for tailored coaching.</p>
-        </div>
-      </aside>
+      <section class="section measure-section">
+        <div class="measure-copy reveal"><p class="eyebrow">SIGNALS, NOT LABELS</p><h2>Look beyond a<br /><em>single number.</em></h2><p>Speech is a whole experience. Speak AI is being designed to show the inputs behind a summary so clinicians can inspect the context and families can ask better questions.</p></div>
+        <div class="measure-list reveal delay-1"><article><span class="measure-index">01</span><div><h3>Recording quality</h3><p>Voice activity, background noise, clipped audio, and sample length.</p></div><span class="measure-symbol">⌁</span></article><article><span class="measure-index">02</span><div><h3>Fluency &amp; rhythm</h3><p>Speaking rate, pause timing, repetition candidates, and prosodic patterns.</p></div><span class="measure-symbol">⌁</span></article><article><span class="measure-index">03</span><div><h3>Prompted sound practice</h3><p>Reference-word alignment to support—not replace—an articulation review.</p></div><span class="measure-symbol">⌁</span></article><article><span class="measure-index">04</span><div><h3>Progress over time</h3><p>Comparable samples, goal notes, clinician annotations, and family feedback.</p></div><span class="measure-symbol">⌁</span></article></div>
+      </section>
 
-      <main class="main">
-        <header class="topbar">
-          <div class="topbar-copy">
-            <p class="eyebrow">Small business document automation</p>
-            <h2 id="viewTitle">Dashboard</h2>
-          </div>
-          <div class="topbar-actions"><a class="ghost-button" id="accountLink" href="https://paperpilot-workspace.nearchair9.chatgpt.site/account">Sign in / Create account</a>
-            <button class="icon-button" id="loadSamplesBtn" type="button" title="Load sample documents">Samples</button>
-            <button class="ghost-button danger-button" id="clearDataBtn" type="button">Clear data</button>
-            <button class="primary-button" id="exportCsvBtn" type="button">Export CSV</button>
-          </div>
-        </header>
+      <section class="section differentiation">
+        <div class="diff-head reveal"><p class="eyebrow">WHERE SPEAK AI CAN STAND OUT</p><h2>Built around the parts<br />general speech tools <em>miss.</em></h2></div>
+        <div class="comparison reveal delay-1" role="region" aria-label="Comparison of generic speech technology and Speak AI product direction"><div class="comparison-row comparison-header"><span>WHAT MATTERS</span><span>GENERIC SPEECH TECH</span><span>SPEAK AI PRODUCT DIRECTION</span></div><div class="comparison-row"><b>Child speech</b><span>Often trained primarily for adult speech.</span><span>Child-specific evaluation plan by age, language, acoustic setting, and task.</span></div><div class="comparison-row"><b>Feedback</b><span>One score or a raw transcript.</span><span>Inspectable signals, confidence indicators, and a contextual prompt for review.</span></div><div class="comparison-row"><b>Language &amp; culture</b><span>Fixed locale or accent-sensitive assumptions.</span><span>Language-aware prompts and an explicit fairness audit before a score is trusted.</span></div><div class="comparison-row"><b>Care workflow</b><span>Practice or assessment in isolation.</span><span>Family capture, clinician review, goals, and longitudinal evidence in one path.</span></div><div class="comparison-row"><b>Trust</b><span>Opaque model output.</span><span>Consent, audit trail, quality gates, override, and clear “not a diagnosis” boundaries.</span></div></div>
+      </section>
 
-        <section class="view active page-enter" id="dashboardView" aria-labelledby="viewTitle">
-          <section class="hero-band">
-            <div>
-              <div class="hero-badges">
-                <span class="badge badge-private">Local or cloud workspace</span>
-                <span class="badge badge-india">🇮🇳 Built for Indian SMBs</span>
-              </div>
-              <span class="mini-label">Receipts &amp; transactions</span>
-              <h3>Get your books ready for month-end.</h3>
-              <p>PaperPilot turns WhatsApp receipts, UPI slips, and bank CSVs into organized records with due timelines, what-if planning, and persona-aware coaching.</p>
-            </div>
-            <div class="hero-actions">
-              <button class="primary-button" id="heroUploadBtn" type="button">Import transactions</button>
-              <button class="ghost-button" id="heroSamplesBtn" type="button">Try sample data</button>
-              <button class="ghost-button" id="whatsappPasteBtn" type="button">WhatsApp paste mode</button>
-            </div>
-          </section>
+      <section class="trust-section" id="trust"><div class="section trust-inner"><div class="trust-copy reveal"><p class="eyebrow light">TRUST IS A FEATURE</p><h2>Children’s voices deserve<br /><em>careful technology.</em></h2><p>We will only earn trust by making limitations visible, keeping adults in control, and validating performance where it will actually be used.</p><a href="#research" class="button button-light">Read the evidence plan</a></div><div class="trust-grid reveal delay-1"><article><span>01</span><h3>Consent first</h3><p>Clear adult consent, data minimisation, and retention choices before any child audio is saved.</p></article><article><span>02</span><h3>Human review</h3><p>Outputs are decision support. Professionals can inspect, correct, annotate, and override them.</p></article><article><span>03</span><h3>Honest uncertainty</h3><p>Low-confidence audio is flagged for a re-recording or human review—not turned into a confident claim.</p></article><article><span>04</span><h3>Evidence over hype</h3><p>Measure performance by age, language, accent, setting, and device before expanding use.</p></article></div></div></section>
 
-          <div class="metrics-grid">
-            <article class="metric-card metric-income" style="--i: 0">
-              <span class="metric-icon" aria-hidden="true">💰</span>
-              <span>Monthly income</span>
-              <strong id="totalIncome">₹0</strong>
-              <small>Detected credits</small>
-            </article>
-            <article class="metric-card metric-spend" style="--i: 1">
-              <span class="metric-icon" aria-hidden="true">🛒</span>
-              <span>Total spend</span>
-              <strong id="totalSpend">₹0</strong>
-              <small>Detected expenses</small>
-            </article>
-            <article class="metric-card metric-balance" style="--i: 2">
-              <span class="metric-icon" aria-hidden="true">⚖️</span>
-              <span>Net balance</span>
-              <strong id="netBalance">₹0</strong>
-              <small>Income minus spend</small>
-            </article>
-            <article class="metric-card metric-pending" style="--i: 3">
-              <span class="metric-icon" aria-hidden="true">⏰</span>
-              <span>Pending bills</span>
-              <strong id="pendingCount">0</strong>
-              <small>Marked unpaid</small>
-            </article>
-            <article class="metric-card metric-duplicate" style="--i: 4">
-              <span class="metric-icon" aria-hidden="true">🔍</span>
-              <span>Duplicate risk</span>
-              <strong id="duplicateCount">0</strong>
-              <small>Same vendor and amount</small>
-            </article>
-            <article class="metric-card metric-docs" style="--i: 5">
-              <span class="metric-icon" aria-hidden="true">📋</span>
-              <span>Records</span>
-              <strong id="docCount">0</strong>
-              <small>Total documents</small>
-            </article>
-          </div>
+      <section class="section research-section" id="research"><div class="research-card reveal"><div><p class="eyebrow">OPEN RESEARCH ROADMAP</p><h2>What we are building<br />toward—and how we’ll test it.</h2></div><div class="research-items"><article><b>Now</b><p>Audio-quality guidance, transparent demo reports, and clinician-controlled workflow prototypes.</p></article><article><b>Next</b><p>Child-speech transcription evaluation, multilingual prompt packs, and reviewable fluency signals.</p></article><article><b>Before scale</b><p>Prospective validation, subgroup performance reporting, red-team testing, and expert governance.</p></article></div><a class="underline-link" href="research/COMPETITIVE_RESEARCH.md">Read the competitive research brief <span>→</span></a></div></section>
 
-          <div class="viz-grid">
-            <section class="panel viz-cashflow">
-              <div class="panel-header">
-                <div>
-                  <h3>Cash flow</h3>
-                  <p>Income vs expenses at a glance.</p>
-                </div>
-              </div>
-              <div class="cashflow-bars" id="cashFlowChart"></div>
-              <div class="flow-donut-wrap">
-                <svg class="flow-donut" id="flowDonut" viewBox="0 0 120 120" role="img" aria-label="Income expense split"></svg>
-                <div class="flow-donut-label" id="flowDonutLabel">—</div>
-              </div>
-            </section>
-
-            <section class="panel viz-activity">
-              <div class="panel-header">
-                <div>
-                  <h3>Activity pulse</h3>
-                  <p>Transaction volume by day.</p>
-                </div>
-              </div>
-              <div class="activity-chart" id="activityChart"></div>
-            </section>
-
-            <section class="panel viz-feed">
-              <div class="panel-header">
-                <div>
-                  <h3>Live transaction feed</h3>
-                  <p>Latest money in and out.</p>
-                </div>
-              </div>
-              <div class="txn-feed" id="transactionFeed"></div>
-            </section>
-          </div>
-
-          <div class="insight-grid">
-            <section class="panel health-panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Financial health</h3>
-                  <p>Live score based on dues, savings rate, and spending concentration.</p>
-                </div>
-              </div>
-              <div class="health-meter" aria-label="Financial health score">
-                <svg viewBox="0 0 120 120" role="img">
-                  <circle cx="60" cy="60" r="52"></circle>
-                  <circle id="healthRing" cx="60" cy="60" r="52"></circle>
-                </svg>
-                <div>
-                  <strong id="healthScore">0</strong>
-                  <span id="healthLabel">Add data</span>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel action-panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Smart actions</h3>
-                  <p>Personalized next steps from your records.</p>
-                </div>
-              </div>
-              <div class="action-list" id="actionList"></div>
-            </section>
-
-            <section class="panel notification-panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Bill alerts</h3>
-                  <p>Pending and upcoming payment reminders.</p>
-                </div>
-                <button class="ghost-button" id="notifyBtn" type="button">Notify me</button>
-              </div>
-              <div class="notification-list" id="notificationList"></div>
-            </section>
-          </div>
-
-          <div class="content-grid">
-            <section class="panel upload-panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Add paperwork</h3>
-                  <p>Upload a text receipt or paste invoice text.</p>
-                </div>
-              </div>
-              <label class="dropzone" for="fileInput" id="dropzone">
-                <input id="fileInput" type="file" accept=".txt,.csv,.md,.json,.xlsx,.xls" />
-                <span class="dropzone-icon" aria-hidden="true">📎</span>
-                <strong>Drop receipt, CSV, JSON, or XLSX here</strong>
-                <span>or choose a local file</span>
-              </label>
-              <textarea id="rawText" placeholder="Paste bill text here — messy WhatsApp forwards welcome. Supports Rs/₹/INR amounts and DD/MM/YYYY dates..."></textarea>
-              <div class="inline-actions">
-                <button class="primary-button" id="extractBtn" type="button">Extract fields</button>
-                <button class="ghost-button" id="extractAiBtn" type="button" title="Uses Gen AI when configured">Extract with AI</button>
-                <button class="ghost-button" id="clearTextBtn" type="button">Clear</button>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Category split</h3>
-                  <p>Auto-classified spend by document content.</p>
-                </div>
-              </div>
-              <div class="chart-list" id="categoryChart"></div>
-            </section>
-          </div>
-
-          <section class="panel">
-            <div class="panel-header">
-              <div>
-                <h3>Recent documents</h3>
-                <p>All extracted records — scroll for more.</p>
-              </div>
-              <button class="ghost-button" id="exportPdfBtn" type="button">Export report</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Vendor</th>
-                    <th>Type</th>
-                    <th>Category</th>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Flow</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="recentTable"></tbody>
-              </table>
-            </div>
-          </section>
-        </section>
-
-        <section class="view" id="pilotView">
-          <section class="panel pilot-intro">
-            <div>
-              <span class="mini-label">PaperPilot exclusive</span>
-              <h3>Pilot Deck — tools generic assistants do not ship</h3>
-              <p>Persona-aware coaching, bill timelines, what-if money planning, and vendor pulse — without sending your data anywhere.</p>
-            </div>
-          </section>
-
-          <section class="panel">
-            <div class="panel-header">
-              <div>
-                <h3>Business persona</h3>
-                <p>Coaching, benchmarks, and advice adapt to how you actually run the business.</p>
-              </div>
-            </div>
-            <div class="persona-grid" id="personaGrid"></div>
-          </section>
-
-          <div class="pilot-grid">
-            <section class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Audit readiness</h3>
-                  <p>Four-pillar score for CA handoffs and clean books.</p>
-                </div>
-                <strong class="pilot-score" id="auditScore">0%</strong>
-              </div>
-              <div class="audit-bars" id="auditBars"></div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Bill due timeline</h3>
-                  <p>14-day runway of pending payments — not just a list.</p>
-                </div>
-              </div>
-              <div class="due-timeline" id="dueTimeline"></div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>What-if simulator</h3>
-                  <p>Slide to see surplus change before you cut costs or chase income.</p>
-                </div>
-              </div>
-              <div class="simulator" id="whatIfSimulator">
-                <label class="sim-control">
-                  <span>Cut top expense category by <strong id="cutLabel">0%</strong></span>
-                  <input id="cutSlider" type="range" min="0" max="30" value="0" step="5" />
-                </label>
-                <label class="sim-control">
-                  <span>Boost income by <strong id="boostLabel">₹0</strong></span>
-                  <input id="boostSlider" type="range" min="0" max="50000" value="0" step="2500" />
-                </label>
-                <div class="sim-result">
-                  <div><small>Projected net</small><strong id="simNet">₹0</strong></div>
-                  <div><small>Projected savings rate</small><strong id="simSavings">0%</strong></div>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3>Vendor pulse</h3>
-                  <p>Recurring vendors and spend concentration — your money habits.</p>
-                </div>
-              </div>
-              <div class="vendor-pulse" id="vendorPulse"></div>
-            </section>
-          </div>
-
-          <section class="panel close-review"><h3>Month-end review</h3><label>Reporting month <input type="month" id="closeMonth"></label><p id="closeSummary"></p><ul id="closeIssues"></ul><button class="ghost-button" id="closeExport">Export accountant handoff</button><p>Includes transaction fields and review flags. Private notes and pasted messages are excluded.</p></section>
-          <section class="panel privacy-pledge">
-            <div class="privacy-icon" aria-hidden="true">🛡️</div>
-            <div>
-              <h3>Privacy pledge</h3>
-              <p>Device mode saves records in this browser. Cloud mode stores records, including notes, in your account. Optional online AI sends transaction context to your chosen provider.</p>
-            </div>
-          </section>
-        </section>
-
-        <section class="view" id="documentsView">
-          <section class="panel">
-            <div class="toolbar">
-              <input id="searchInput" type="search" placeholder="Search vendor, category, notes..." />
-              <select id="categoryFilter" aria-label="Filter by category">
-                <option value="all">All categories</option>
-              </select>
-              <select id="statusFilter" aria-label="Filter by status">
-                <option value="all">All status</option>
-                <option value="paid">Paid</option>
-                <option value="pending">Pending</option>
-              </select>
-            </div>
-            <div class="document-list" id="documentList"></div>
-          </section>
-        </section>
-
-        <section class="view" id="assistantView">
-          <section class="panel assistant-panel">
-            <div class="panel-header">
-              <div>
-                <h3>Ask your documents <span class="ai-badge" id="aiModeBadge">Rule-based</span></h3>
-                <p id="assistantSubtitle">Deterministic on-device coach. Enable Gen AI in More → AI settings.</p>
-              </div>
-            </div>
-            <div class="assistant-log" id="assistantLog">
-              <div class="message bot" id="assistantIntro">I am your on-device finance coach. Ask about dues, rent, savings, duplicates, or run a what-if in Pilot Deck.</div>
-              <div class="quick-prompts">
-                <button type="button" data-question="How can I manage my expenses better?">Manage expenses</button>
-                <button type="button" data-question="Should I increase my income?">Increase income?</button>
-                <button type="button" data-question="Analyze my income and spending">Income analysis</button>
-                <button type="button" data-question="Which bills are due soon?">Due bills</button>
-                <button type="button" data-question="What is my audit readiness?">Audit readiness</button>
-                <button type="button" data-question="Summarize my finances this month in 3 bullet points">AI summary</button>
-              </div>
-            </div>
-            <div class="assistant-input">
-              <input id="questionInput" type="text" placeholder="Ask about your paperwork..." />
-              <button class="primary-button" id="askBtn" type="button">Ask</button>
-            </div>
-          </section>
-        </section>
-
-        <section class="view" id="settingsView">
-          <section class="panel ai-settings">
-            <div class="panel-header">
-              <div>
-                <span class="mini-label">Generative AI</span>
-                <h3>AI settings</h3>
-                <p>Optional Gen AI for smarter Q&amp;A and receipt extraction. Keys stay in your browser only.</p>
-              </div>
-              <span class="ai-badge" id="aiStatusBadge">Off</span>
-            </div>
-            <div class="ai-settings-grid">
-              <label class="ai-toggle">
-                <input id="aiEnabled" type="checkbox" />
-                <span>Enable Gen AI assistant</span>
-              </label>
-              <label>Provider
-                <select id="aiProvider">
-                  <option value="groq">Groq (openai/gpt-oss-20b)</option>
-                  <option value="ollama">Ollama (local, free)</option>
-                  <option value="openai">OpenAI (gpt-4o-mini)</option>
-                  <option value="openrouter">OpenRouter</option>
-                  <option value="xai">xAI Grok (grok-4.5)</option>
-                  <option value="custom">Custom (OpenAI-compatible)</option>
-                </select>
-              </label>
-              <label>API base URL
-                <input id="aiBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
-              </label>
-              <label>API key
-                <input id="aiApiKey" type="password" placeholder="Paste your online API key here" autocomplete="off" />
-              </label>
-              <label>Model
-                <input id="aiModel" type="text" placeholder="llama3.2" />
-              </label>
-            </div>
-            <div class="inline-actions ai-actions">
-              <button class="primary-button" id="saveAiBtn" type="button">Save AI settings</button>
-              <button class="ghost-button" id="testAiBtn" type="button">Test connection</button>
-            </div>
-            <p class="ai-note" id="aiNote">Works on GitHub Pages and localhost. For Groq, OpenRouter, or OpenAI, paste your API key here. Keys stay in your browser only.</p>
-          </section>
-
-          <section class="panel settings-grid">
-            <div>
-              <h3>Project architecture</h3>
-              <p>A complete client-side edition of PaperPilot that can be extended with OCR, auth, cloud storage, and real AI extraction.</p>
-            </div>
-            <div class="architecture">
-              <div><strong>Frontend</strong><span>Next.js, TypeScript, Tailwind</span></div>
-              <div><strong>Backend</strong><span>FastAPI or Node.js APIs</span></div>
-              <div><strong>AI/OCR</strong><span>Tesseract, embeddings, LLM extraction</span></div>
-              <div><strong>Database</strong><span>PostgreSQL, Prisma, audit logs</span></div>
-              <div><strong>Storage</strong><span>S3/Supabase buckets for files</span></div>
-              <div><strong>Deploy</strong><span>Vercel, Render, Neon/Supabase</span></div>
-            </div>
-          </section>
-        </section>
-      </main>
-    </div>
-
-    <dialog id="reviewDialog">
-      <form method="dialog" class="dialog-card">
-        <h3>Review extracted fields</h3>
-        <div class="form-grid">
-          <label>Vendor<input id="vendorField" required /></label>
-          <label>Document type<input id="typeField" required /></label>
-          <label>Category<input id="categoryField" required /></label>
-          <label>Date<input id="dateField" type="date" required /></label>
-          <label>Amount<input id="amountField" type="number" min="0" step="0.01" required /></label>
-          <label>Status<select id="statusField"><option value="paid">Paid</option><option value="pending">Pending</option></select></label>
-        </div>
-        <label>Notes<textarea id="notesField"></textarea></label>
-        <menu>
-          <button class="ghost-button" value="cancel" type="submit">Cancel</button>
-          <button class="primary-button" id="saveDocBtn" value="default" type="button">Save document</button>
-        </menu>
-      </form>
-    </dialog>
-
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="./cloud.js"></script>
-    <script src="./app.js"></script>
+      <section class="section final-cta" id="start"><div class="cta-orbit o1"></div><div class="cta-orbit o2"></div><p class="eyebrow">BUILDING WITH CARE</p><h2>Help us make speech support<br /><em>more human.</em></h2><p>Join the early pilot for a transparent, child-first tool designed alongside clinicians and families.</p><form id="pilotForm"><label class="sr-only" for="email">Email address</label><input type="email" id="email" placeholder="Your email address" required><button class="button button-coral" type="submit">Request pilot access</button></form><small id="formMessage">No marketing claim is worth a child’s trust. We’ll use your email only to reply about the pilot.</small></section>
+    </main>
+    <footer><a class="brand" href="#top"><span class="brand-mark">S</span><span>Speak<span class="brand-ai">AI</span></span></a><p>Child-first speech support. Not a diagnostic service.</p><span>© <span id="year"></span> Speak AI</span></footer>
+    <dialog class="modal" id="demoModal"><div class="modal-inner"><button class="modal-close" id="closeDemo" aria-label="Close demo">×</button><p class="eyebrow">SAFE, FICTIONAL WALKTHROUGH</p><h2>Explore the sample experience</h2><p>The interactive report below never records audio. It uses illustrative, randomised sample values so you can understand the product flow safely.</p><button class="button button-coral" id="modalDemo">Open sample report</button></div></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
   </body>
 </html>
