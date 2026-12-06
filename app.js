@@ -192,7 +192,7 @@ $("#authForm").addEventListener("submit", async (event) => {
   try {
     await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: JSON.stringify(payload) });
     accountModal.close();
-    event.currentTarget.reset();
+    $("#authForm").reset();
     await loadAccount();
     $("#workspace").scrollIntoView({ behavior: "smooth", block: "start" });
     showToast(register ? "Your private workspace is ready." : "Signed in securely.");
@@ -203,7 +203,7 @@ $("#childForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
     await api("/api/children", { method: "POST", body: JSON.stringify({ nickname: $("#childNickname").value, age_band: $("#childAgeBand").value, preferred_language: $("#childLanguage").value, guardian_confirmed: $("#guardianConfirm").checked }) });
-    event.currentTarget.reset();
+    $("#childForm").reset();
     await loadAccount();
     showToast("Private profile saved. Audio remains off in this preview.");
   } catch (error) { showToast(error.message); }

@@ -234,6 +234,7 @@ def register(payload: RegisterPayload, request: Request, response: Response, db:
         raise HTTPException(status.HTTP_409_CONFLICT, "An account already exists for this email. Sign in instead.")
     user = User(id=str(uuid4()), email=email, display_name=nonempty(payload.display_name, "Display name"), password_hash=password_hash(payload.password))
     db.add(user)
+    db.flush()
     db.add(ConsentReceipt(id=str(uuid4()), user_id=user.id))
     db.commit()
     issue_session(response, user)
