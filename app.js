@@ -365,8 +365,8 @@ $("#reportForm").addEventListener("submit", async (event) => {
     let decoded;
     try { decoded = await context.decodeAudioData(await blob.arrayBuffer()); } finally { await context.close(); }
     if (decoded.duration > 300) throw new Error("Please use a recording under five minutes.");
-    const { measureAudio } = await import("./audio-analysis.js");
-    const metrics = measureAudio(decoded.getChannelData(0), decoded.sampleRate);
+    if (typeof window.measureAudio !== "function") throw new Error("The analysis tool did not load. Refresh the page and try again.");
+    const metrics = window.measureAudio(decoded.getChannelData(0), decoded.sampleRate);
     const transcript = $("#reportTranscript").value.trim();
     currentReport = { task: $("#reportTask").value, language: $("#reportLanguage").value.trim(), duration_seconds: metrics.duration, active_seconds: metrics.activeSeconds, pause_count: metrics.pauses, quality: metrics.quality, issues: metrics.issues, transcript };
     const words = transcript ? transcript.split(/\s+/).filter(Boolean).length : 0;

@@ -1,5 +1,5 @@
 // Deterministic signal measurements. These are observations, not clinical scores.
-export function measureAudio(samples, sampleRate) {
+function measureAudio(samples, sampleRate) {
   if (!samples?.length || !Number.isFinite(sampleRate) || sampleRate <= 0) throw new Error("Audio could not be decoded.");
   const duration = samples.length / sampleRate;
   const frameSize = Math.max(1, Math.round(sampleRate * 0.02));
@@ -31,3 +31,5 @@ export function measureAudio(samples, sampleRate) {
   if (floor > 0.06) issues.push("Background sound may interfere with review.");
   return { duration, activeSeconds: Math.min(duration, activeSeconds), pauses, clippingPercent, issues, quality: issues.length ? "Please record again" : "Usable for a basic acoustic summary", threshold };
 }
+
+window.measureAudio = measureAudio;

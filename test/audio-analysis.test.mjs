@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { measureAudio } from "../audio-analysis.js";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const browser = { window: {} };
+runInNewContext(readFileSync(new URL("../audio-analysis.js", import.meta.url), "utf8"), browser);
+const { measureAudio } = browser.window;
 
 const rate = 16000;
 function sample(seconds, activeRanges, amplitude = 0.2) {

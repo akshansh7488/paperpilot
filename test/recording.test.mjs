@@ -15,6 +15,7 @@ test("the public recording page and its required assets are served", async () =>
     const page = await (await fetch(`http://127.0.0.1:${port}/`)).text();
     assert.match(page, /id="liveRecordButton"/);
     assert.match(page, /href="#record"/);
+    assert.match(page, /<script src="audio-analysis.js"><\/script>\s*<script src="app.js"><\/script>/);
     const stylesheet = await fetch(`http://127.0.0.1:${port}/record.css`);
     assert.equal(stylesheet.status, 200);
     assert.match(await stylesheet.text(), /live-record-section/);
