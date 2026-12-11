@@ -21,5 +21,7 @@ test("the public recording page and its required assets are served", async () =>
     const script = await fetch(`http://127.0.0.1:${port}/app.js`);
     assert.equal(script.status, 200);
     assert.match(await script.text(), /getUserMedia/);
+    const analysis = await fetch(`http://127.0.0.1:${port}/audio-analysis.js`);
+    assert.equal(analysis.status, 200);
   } finally { server.kill(); }
 });

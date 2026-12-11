@@ -4,7 +4,7 @@ A child-first public website and prototype workflow for speech-support conversat
 
 ## What ships in this repository
 
-- Responsive public Speak AI website with an interactive, client-side fictional sample report.
+- Responsive public Speak AI website with browser recording or audio file selection and a real acoustic observation report.
 - A FastAPI account service that hosts the website and keeps each guardian's workspace separate.
 - Guardian-approved child profile metadata and optional non-audio draft notes, with profile and account deletion controls.
 - Competitive research, model strategy, validation plan, and product gap analysis in [`research/COMPETITIVE_RESEARCH.md`](research/COMPETITIVE_RESEARCH.md).
@@ -18,6 +18,7 @@ npm start
 ```
 
 `npm run check` verifies both browser JavaScript and the web server syntax.
+`npm test` checks the acoustic measurements and the offline static routes. For backend privacy tests, install `httpx` alongside the Python requirements and run `python -m unittest discover -s test -p 'test_*.py'`.
 
 ## Local account service
 
@@ -31,7 +32,7 @@ uvicorn main:app --reload --port 8000
 
 Open `http://127.0.0.1:8000` to use the same-origin account experience. The default local database is `speak_ai_local.db`; it is ignored by Git. Set `JWT_SECRET` before using a non-local environment.
 
-The account preview stores an adult email, display name, password hash, consent receipt, guardian-confirmed child nickname/age band/language, and the draft notes a guardian chooses to save. It does **not** store child audio, audio-derived signals, or a diagnosis. Guardians can remove a profile and its draft notes, or delete their account and related preview data.
+The account preview stores an adult email, display name, password hash, consent receipt, guardian-confirmed child nickname/age band/language, optional draft notes, and reports a guardian explicitly saves. A report stores task, language, duration, estimated active sound time, pause count, quality flags, and any transcript entered by the guardian. The audio is decoded and analyzed in the browser and is never uploaded to Speak AI. Unsaved reports disappear on reload. Saved reports remain in the guardian's account until its child profile or the account is deleted. Do not enter identifying information in the optional transcript. This is an acoustic observation tool, not a diagnosis or validated speech assessment.
 
 ## Cloud deploy
 

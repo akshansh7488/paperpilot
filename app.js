@@ -157,6 +157,10 @@ function renderAccount(data) {
   $$("[data-delete-child]").forEach((button) => button.addEventListener("click", deleteChild));
   $$(".assessment-form").forEach((form) => form.addEventListener("submit", saveAssessment));
   $$(".assessment-form").forEach((form) => { const capture = document.createElement("div"); capture.className = "voice-capture"; const recording = recordings.get(form.dataset.childId); capture.innerHTML = '<button class="button button-coral record-button" type="button">Record voice</button><span class="record-timer">00:00</span><audio class="recording-player" controls hidden></audio><small>Speak naturally for 10–60 seconds. The sample stays in this browser.</small>'; form.before(capture); if (recording) { capture.querySelector("button").textContent = "Record again"; const player = capture.querySelector("audio"); player.src = recording.url; player.hidden = false; } });
+  const childSelect = $("#reportChild"); childSelect.replaceChildren();
+  data.children.forEach((child) => { const option = document.createElement("option"); option.value = child.id; option.textContent = child.nickname; childSelect.append(option); });
+  $("#reportSavePanel").hidden = !currentReport || !data.children.length;
+  $$(".assessment-form").forEach((form) => { const saved = (data.reports || []).filter((report) => report.child_id === form.dataset.childId); if (!saved.length) return; const summary = document.createElement("p"); summary.className = "saved-report-summary"; summary.textContent = `${saved.length} saved recording report${saved.length === 1 ? "" : "s"}; latest: ${saved[0].data.quality}. Audio was not saved.`; form.after(summary); });
 }
 
 async function loadAccount() {
@@ -224,6 +228,7 @@ $("#logoutButton").addEventListener("click", async () => {
   try {
     await api("/api/auth/logout", { method: "POST" });
     clearProfileRecordings();
+    currentReport = null; $("#reportSavePanel").hidden = true;
     accountState = null;
     $("#workspace").hidden = true;
     $("#accountButton").textContent = "Sign in";
@@ -239,6 +244,7 @@ $("#deleteAccountButton").addEventListener("click", async () => {
   try {
     await api("/api/account", { method: "DELETE", body: JSON.stringify({ password }) });
     clearProfileRecordings();
+    currentReport = null; $("#reportSavePanel").hidden = true;
     accountState = null;
     $("#workspace").hidden = true;
     $("#accountButton").textContent = "Sign in";
@@ -278,6 +284,7 @@ const liveRecordDot = $("#liveRecordDot");
 const liveRecordPlayer = $("#liveRecordPlayer");
 const liveRecordDownload = $("#liveRecordDownload");
 const liveRecordHelp = $("#liveRecordHelp");
+let currentReport = null;
 let liveRecorder = null;
 let liveRecordingUrl = null;
 let liveTimer = null;
@@ -338,3 +345,53 @@ liveRecordButton.addEventListener("click", async () => {
 });
 
 window.addEventListener("pagehide", () => { finishLiveRecording(); if (liveRecordingUrl) URL.revokeObjectURL(liveRecordingUrl); });
+
+function reportLine(parent, label, value) {
+  const line = document.createElement("p");
+  const heading = document.createElement("strong"); heading.textContent = `${label}: `;
+  line.append(heading, document.createTextNode(value)); parent.append(line);
+}
+
+$("#reportForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = $("#reportError"); const output = $("#realReport");
+  error.textContent = ""; output.hidden = true;
+  const file = $("#reportFile").files[0];
+  if (!file && !liveRecordingUrl) { error.textContent = "Record a voice above or choose an audio file first."; return; }
+  try {
+    const blob = file || await (await fetch(liveRecordingUrl)).blob();
+    if (blob.size > 15 * 1024 * 1024) throw new Error("Please choose a recording under 15 MB.");
+    const context = new (window.AudioContext || window.webkitAudioContext)();
+    let decoded;
+    try { decoded = await context.decodeAudioData(await blob.arrayBuffer()); } finally { await context.close(); }
+    if (decoded.duration > 300) throw new Error("Please use a recording under five minutes.");
+    const { measureAudio } = await import("./audio-analysis.js");
+    const metrics = measureAudio(decoded.getChannelData(0), decoded.sampleRate);
+    const transcript = $("#reportTranscript").value.trim();
+    currentReport = { task: $("#reportTask").value, language: $("#reportLanguage").value.trim(), duration_seconds: metrics.duration, active_seconds: metrics.activeSeconds, pause_count: metrics.pauses, quality: metrics.quality, issues: metrics.issues, transcript };
+    const words = transcript ? transcript.split(/\s+/).filter(Boolean).length : 0;
+    const title = document.createElement("h3"); title.textContent = metrics.issues.length ? "More audio needed" : "Recording observation report";
+    output.replaceChildren(title);
+    reportLine(output, "Source", "The audio selected on this device; measurements calculated directly from its waveform.");
+    reportLine(output, "Activity and language", `${$("#reportTask").value} · ${$("#reportLanguage").value.trim()}`);
+    reportLine(output, "Recording length", `${metrics.duration.toFixed(1)} seconds`);
+    reportLine(output, "Possible voice or sound activity", `${metrics.activeSeconds.toFixed(1)} seconds (automatic estimate; other sounds may count)`);
+    reportLine(output, "Pauses", `${metrics.pauses} quiet gaps of at least 0.3 seconds between detected sound`);
+    reportLine(output, "Recording quality", metrics.quality);
+    if (metrics.issues.length) reportLine(output, "Why to try again", metrics.issues.join(" "));
+    reportLine(output, "Transcript", transcript ? `Guardian-entered, not automatically verified: ${transcript}` : "Unavailable. No trustworthy automatic transcript was produced.");
+    reportLine(output, "Speech rate", !metrics.issues.length && words >= 5 ? `${Math.round(words / (metrics.activeSeconds / 60))} words per active minute, based on the guardian-entered transcript; verify the words and speaker before interpreting` : "Unavailable without a usable sample and a checked transcript of at least five words.");
+    reportLine(output, "Limits", "Sound activity can include noise or another speaker. This report does not score pronunciation, fluency, language development, or diagnose a condition.");
+    reportLine(output, "Question for a speech-language professional", "Is this sample representative of how the child speaks during everyday conversation in their languages?");
+    reportLine(output, "Privacy", "This report and recording stay in this browser session; they are removed on reload. Download the recording separately if you want to keep it.");
+    output.hidden = false; output.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#reportSavePanel").hidden = !accountState?.children?.length;
+  } catch (cause) { error.textContent = cause.message || "This audio format could not be analyzed in this browser."; }
+});
+
+$("#saveRealReport").addEventListener("click", async () => {
+  const status = $("#reportSaveStatus"); status.textContent = "";
+  if (!currentReport || !accountState) { status.textContent = "Sign in and analyze a recording first."; return; }
+  try { await api(`/api/children/${$("#reportChild").value}/reports`, { method: "POST", body: JSON.stringify({ ...currentReport, guardian_consented: $("#reportConsent").checked }) }); await loadAccount(); status.textContent = "Report saved privately to this child profile. Audio was not uploaded."; }
+  catch (error) { status.textContent = error.message; }
+});

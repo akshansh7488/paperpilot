@@ -20,3 +20,15 @@
 .recording-player[hidden]{display:none}
 .voice-capture>small{display:block;color:#6d8077;font-size:10px;line-height:1.45;margin-top:7px}
 @media(max-width:760px){.live-record-section{grid-template-columns:1fr;gap:24px;padding-top:66px;padding-bottom:72px}.live-record-panel{padding:24px}}
+.real-report-section{display:grid;grid-template-columns:1fr 1fr;gap:32px 7%;padding-top:82px;padding-bottom:90px;background:#fbf8ee}
+.real-report-section h2{font-size:clamp(34px,4vw,54px)}
+.real-report-section>div>p:last-child{font-size:15px;line-height:1.7;color:#657a73}
+.real-report-form,.real-report-output{background:#fffdf8;border:1px solid #d5d9ce;border-radius:10px;padding:25px}
+.real-report-form label{display:block;font-size:13px;font-weight:600;margin-bottom:14px}
+.real-report-form input:not([type=checkbox]),.real-report-form select,.real-report-form textarea{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #cbd8cf;border-radius:5px;font:14px var(--sans)}
+.real-report-form .report-consent{display:flex;align-items:flex-start;gap:8px;line-height:1.45;font-weight:500}
+.real-report-form .report-consent input{margin-top:3px}
+#reportError{color:#a94336;font-size:13px}
+.real-report-output{grid-column:1/-1}.real-report-output[hidden]{display:none}.real-report-output h3{font:600 28px var(--serif);margin:0 0 16px}.real-report-output p{border-top:1px solid #e4e9e1;padding-top:10px;line-height:1.6;font-size:14px}
+@media(max-width:760px){.real-report-section{grid-template-columns:1fr;padding-top:66px;padding-bottom:72px}}
+.report-save-panel{grid-column:1/-1;padding:20px;background:#e9f2e8;border-radius:8px}.report-save-panel[hidden]{display:none}.report-save-panel label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.report-save-panel select{padding:10px;margin-right:10px;min-width:180px;border:1px solid #cbd8cf;border-radius:5px}.report-save-panel p,.saved-report-summary{font-size:12px;color:#557267}

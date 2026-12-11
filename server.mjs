@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8787;
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
-const PUBLIC_FILES = new Set(["/index.html", "/styles.css", "/record.css", "/app.js", "/research/COMPETITIVE_RESEARCH.md"]);
+const PUBLIC_FILES = new Set(["/index.html", "/styles.css", "/record.css", "/app.js", "/audio-analysis.js", "/research/COMPETITIVE_RESEARCH.md"]);
 
 function serveStatic(req, res) {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);

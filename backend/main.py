@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import hmac
+import json
 import os
 import re
 import secrets
@@ -79,6 +80,17 @@ class ChildProfile(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     owner: Mapped[User] = relationship(back_populates="children")
     assessments: Mapped[list["AssessmentRecord"]] = relationship(back_populates="child", cascade="all, delete-orphan")
+    reports: Mapped[list["SpeechReport"]] = relationship(back_populates="child", cascade="all, delete-orphan")
+
+
+class SpeechReport(Base):
+    __tablename__ = "speech_reports"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    child_id: Mapped[str] = mapped_column(ForeignKey("child_profiles.id"), index=True)
+    report_json: Mapped[str] = mapped_column(Text)
+    consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    child: Mapped[ChildProfile] = relationship(back_populates="reports")
 
 
 class AssessmentRecord(Base):
@@ -114,6 +126,18 @@ class ChildPayload(BaseModel):
 class AssessmentPayload(BaseModel):
     task: Literal["picture_description", "story_retell", "read_aloud", "target_word_practice"]
     note: str = Field(default="", max_length=1000)
+
+
+class SpeechReportPayload(BaseModel):
+    task: str = Field(min_length=1, max_length=64)
+    language: str = Field(min_length=1, max_length=40)
+    duration_seconds: float = Field(ge=0, le=300)
+    active_seconds: float = Field(ge=0, le=300)
+    pause_count: int = Field(ge=0, le=1000)
+    quality: str = Field(min_length=1, max_length=120)
+    issues: list[str] = Field(default_factory=list, max_length=8)
+    transcript: str = Field(default="", max_length=4000)
+    guardian_consented: bool
 
 
 class DeleteAccountPayload(BaseModel):
@@ -262,7 +286,21 @@ def logout(response: Response) -> dict[str, str]:
 def me(user: User = Depends(current_user), db: Session = Depends(db_session)) -> dict[str, object]:
     children = db.scalars(select(ChildProfile).where(ChildProfile.user_id == user.id).order_by(ChildProfile.created_at.desc())).all()
     records = db.scalars(select(AssessmentRecord).join(ChildProfile).where(ChildProfile.user_id == user.id).order_by(AssessmentRecord.created_at.desc()).limit(20)).all()
-    return {"user": {"id": user.id, "email": user.email, "display_name": user.display_name}, "children": [serialize_child(child) for child in children], "assessments": [serialize_assessment(record) for record in records], "audio_storage": "disabled"}
+    reports = db.scalars(select(SpeechReport).join(ChildProfile).where(ChildProfile.user_id == user.id).order_by(SpeechReport.created_at.desc()).limit(20)).all()
+    return {"user": {"id": user.id, "email": user.email, "display_name": user.display_name}, "children": [serialize_child(child) for child in children], "assessments": [serialize_assessment(record) for record in records], "reports": [{"id": record.id, "child_id": record.child_id, "created_at": record.created_at.isoformat(), "data": json.loads(record.report_json)} for record in reports], "audio_storage": "disabled"}
+
+
+@app.post("/api/children/{child_id}/reports", dependencies=[Depends(require_csrf)])
+def save_speech_report(child_id: str, payload: SpeechReportPayload, user: User = Depends(current_user), db: Session = Depends(db_session)) -> dict[str, object]:
+    child = db.scalar(select(ChildProfile).where(ChildProfile.id == child_id, ChildProfile.user_id == user.id))
+    if not child:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Child profile not found.")
+    if not child.guardian_confirmed or not payload.guardian_consented:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Guardian consent is required to save this report.")
+    report = SpeechReport(id=str(uuid4()), child_id=child.id, report_json=payload.model_dump_json(exclude={"guardian_consented"}))
+    db.add(report)
+    db.commit()
+    return {"id": report.id, "child_id": child.id}
 
 
 @app.post("/api/children", dependencies=[Depends(require_csrf)])
@@ -342,6 +380,11 @@ def recording_stylesheet() -> FileResponse:
 @app.get("/app.js")
 def scripts() -> FileResponse:
     return static_file("app.js", "text/javascript")
+
+
+@app.get("/audio-analysis.js")
+def audio_analysis_script() -> FileResponse:
+    return static_file("audio-analysis.js", "text/javascript")
 
 
 @app.get("/research/COMPETITIVE_RESEARCH.md")

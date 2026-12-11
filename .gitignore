@@ -8,5 +8,7 @@ build/
 exports/
 private-data/
 backend/__pycache__/
+test/__pycache__/
+.venv/
 backend/.venv/
 speak_ai_local.db

@@ -3,6 +3,6 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs", "check": "node --check app.js && node --check server.mjs", "build": "node scripts/build.mjs", "test": "node --test test/recording.test.mjs" },
+  "scripts": { "start": "node server.mjs", "check": "node --check app.js && node --check server.mjs && node --check audio-analysis.js", "build": "node scripts/build.mjs", "test": "node --test test/*.test.mjs" },
   "engines": { "node": ">=20" }
 }
