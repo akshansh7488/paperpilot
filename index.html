@@ -10,18 +10,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="record.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Speak AI home"><span class="brand-mark">S</span><span>Speak<span class="brand-ai">AI</span></span></a>
       <nav aria-label="Main navigation" id="siteNav">
+        <a href="#record">Record voice</a>
         <a href="#how-it-works">How it works</a>
         <a href="#for-everyone">For families &amp; clinicians</a>
         <a href="#trust">Trust &amp; safety</a>
         <a href="#research">Research</a>
       </nav>
-      <div class="header-actions"><button class="text-link" data-open-demo>Try the demo</button><button class="account-link" id="accountButton" type="button">Sign in</button><button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button><a class="button button-dark header-cta" href="#start">Join the pilot</a></div>
+      <div class="header-actions"><button class="text-link" data-open-demo>Try the demo</button><button class="account-link" id="accountButton" type="button">Sign in</button><button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button><a class="button button-dark header-cta" href="#record">Record voice</a></div>
     </header>
 
     <main id="main">
@@ -30,7 +32,7 @@
           <p class="eyebrow"><span class="eyebrow-dot"></span> CHILD-FIRST SPEECH SUPPORT</p>
           <h1>Every young voice<br />deserves to be <em>heard.</em></h1>
           <p class="hero-lede">A calm, clinician-supported way to capture speech samples, notice patterns, and help families take the next useful step.</p>
-          <div class="hero-actions"><button class="button button-coral" data-open-demo>Explore a safe demo <span>↗</span></button><a class="button button-quiet" href="#how-it-works">See how it works</a></div>
+          <div class="hero-actions"><a class="button button-coral" href="#record">Record a voice <span>↗</span></a><button class="button button-quiet" data-open-demo>Explore the sample report</button></div>
           <div class="hero-proof"><div class="proof-avatars"><span>🧒</span><span>👧</span><span>🧑</span></div><p>Designed for caring adults and the professionals supporting them.</p></div>
         </div>
         <div class="hero-art reveal delay-1" aria-label="Illustration of a child speaking into a friendly Speak AI device" role="img">
@@ -42,6 +44,11 @@
       </section>
 
       <section class="trust-strip" aria-label="Platform principles"><span>Built for children</span><i></i><span>Made for real conversations</span><i></i><span>Clinician review always matters</span><i></i><span>Privacy by design</span></section>
+
+      <section class="section live-record-section" id="record" aria-labelledby="recordTitle">
+        <div class="live-record-copy"><p class="eyebrow">TRY LIVE RECORDING</p><h2 id="recordTitle">Capture a voice <em>right here.</em></h2><p>With a parent or guardian present, invite the child to describe a favorite picture or tell a short story. Allow microphone access when your browser asks.</p><p class="record-privacy">The recording stays on this device until you leave or reload this page. This preview does not analyze, upload, or save the audio.</p></div>
+        <div class="live-record-panel"><p class="eyebrow">YOUR PRIVATE RECORDING</p><div class="live-record-status"><span class="live-record-dot" id="liveRecordDot"></span><strong id="liveRecordStatus" role="status" aria-live="polite">Ready to record</strong><time id="liveRecordTimer">00:00</time></div><button class="button button-coral" type="button" id="liveRecordButton">Start recording</button><audio id="liveRecordPlayer" controls hidden aria-label="Play your recording"></audio><a id="liveRecordDownload" class="download-recording" hidden>Download recording</a><p id="liveRecordHelp" class="live-record-help">Record up to one minute. You can stop, listen, and try again.</p></div>
+      </section>
 
       <section class="section intro-grid" id="how-it-works">
         <div class="section-intro reveal"><p class="eyebrow">A BETTER STARTING POINT</p><h2>Less guessing.<br /><em>More understanding.</em></h2></div>

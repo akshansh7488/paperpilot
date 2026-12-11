@@ -100,6 +100,13 @@ let accountState = null;
 const recordings = new Map();
 const recorders = new Map();
 
+function clearProfileRecordings() {
+  for (const recorder of recorders.values()) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); recorder.stream.getTracks().forEach((track) => track.stop()); }
+  recorders.clear();
+  for (const recording of recordings.values()) URL.revokeObjectURL(recording.url);
+  recordings.clear();
+}
+
 function readCookie(name) {
   const item = document.cookie.split("; ").find((value) => value.startsWith(`${name}=`));
   return item ? decodeURIComponent(item.split("=").slice(1).join("=")) : "";
@@ -149,7 +156,7 @@ function renderAccount(data) {
   }).join("") : `<div class="empty-profiles"><span>✦</span><h4>Your workspace is ready.</h4><p>Add a guardian-confirmed child profile when you are ready. No audio is stored here.</p></div>`;
   $$("[data-delete-child]").forEach((button) => button.addEventListener("click", deleteChild));
   $$(".assessment-form").forEach((form) => form.addEventListener("submit", saveAssessment));
-  $$(".assessment-form").forEach((form) => { const capture = document.createElement("div"); capture.className = "voice-capture"; capture.innerHTML = '<button class="button button-coral record-button" type="button">Record voice</button><span class="record-timer">00:00</span><audio class="recording-player" controls hidden></audio><small>Speak naturally for 10–60 seconds. The sample stays in this browser.</small>'; form.before(capture); });
+  $$(".assessment-form").forEach((form) => { const capture = document.createElement("div"); capture.className = "voice-capture"; const recording = recordings.get(form.dataset.childId); capture.innerHTML = '<button class="button button-coral record-button" type="button">Record voice</button><span class="record-timer">00:00</span><audio class="recording-player" controls hidden></audio><small>Speak naturally for 10–60 seconds. The sample stays in this browser.</small>'; form.before(capture); if (recording) { capture.querySelector("button").textContent = "Record again"; const player = capture.querySelector("audio"); player.src = recording.url; player.hidden = false; } });
 }
 
 async function loadAccount() {
@@ -216,6 +223,7 @@ $("#childForm").addEventListener("submit", async (event) => {
 $("#logoutButton").addEventListener("click", async () => {
   try {
     await api("/api/auth/logout", { method: "POST" });
+    clearProfileRecordings();
     accountState = null;
     $("#workspace").hidden = true;
     $("#accountButton").textContent = "Sign in";
@@ -230,6 +238,7 @@ $("#deleteAccountButton").addEventListener("click", async () => {
   if (!window.confirm("This permanently deletes your account and all saved profiles and draft notes. Continue?")) return;
   try {
     await api("/api/account", { method: "DELETE", body: JSON.stringify({ password }) });
+    clearProfileRecordings();
     accountState = null;
     $("#workspace").hidden = true;
     $("#accountButton").textContent = "Sign in";
@@ -261,3 +270,71 @@ document.addEventListener("click", async (event) => {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showToast("This browser does not support voice recording."); return; }
   try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const recorder = new MediaRecorder(stream); const chunks = []; const started = Date.now(); const timer = capture.querySelector(".record-timer"); const player = capture.querySelector("audio"); const tick = window.setInterval(() => { timer.textContent = new Date(Date.now() - started).toISOString().slice(14, 19); }, 1000); recorders.set(childId, recorder); button.textContent = "Stop recording"; recorder.ondataavailable = (item) => { if (item.data.size) chunks.push(item.data); }; recorder.onstop = () => { window.clearInterval(tick); stream.getTracks().forEach((track) => track.stop()); recorders.delete(childId); const seconds = Math.max(1, Math.round((Date.now() - started) / 1000)); const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" })); recordings.set(childId, { url, seconds }); player.src = url; player.hidden = false; button.textContent = "Record again"; showToast("Voice sample ready for playback. It stays in this browser."); }; recorder.start(); } catch (error) { showToast(error.name === "NotAllowedError" ? "Microphone access was blocked. Allow it in your browser settings and try again." : "We could not start the microphone. Please try again."); }
 });
+
+const liveRecordButton = $("#liveRecordButton");
+const liveRecordStatus = $("#liveRecordStatus");
+const liveRecordTimer = $("#liveRecordTimer");
+const liveRecordDot = $("#liveRecordDot");
+const liveRecordPlayer = $("#liveRecordPlayer");
+const liveRecordDownload = $("#liveRecordDownload");
+const liveRecordHelp = $("#liveRecordHelp");
+let liveRecorder = null;
+let liveRecordingUrl = null;
+let liveTimer = null;
+let liveStarted = 0;
+
+function finishLiveRecording() {
+  if (liveRecorder?.state === "recording") liveRecorder.stop();
+}
+
+liveRecordButton.addEventListener("click", async () => {
+  if (liveRecorder?.state === "recording") { finishLiveRecording(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    liveRecordHelp.textContent = "This browser cannot record audio. Try an updated browser on a device with a microphone.";
+    return;
+  }
+  liveRecordButton.disabled = true;
+  liveRecordStatus.textContent = "Opening microphone…";
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+    liveStarted = Date.now();
+    liveRecorder = recorder;
+    recorder.addEventListener("dataavailable", (event) => { if (event.data.size) chunks.push(event.data); });
+    recorder.addEventListener("stop", () => {
+      clearInterval(liveTimer);
+      stream.getTracks().forEach((track) => track.stop());
+      liveRecordDot.classList.remove("active");
+      liveRecordButton.textContent = "Record again";
+      if (!chunks.length) { liveRecordStatus.textContent = "No audio captured"; liveRecordHelp.textContent = "Please check your microphone and try again."; return; }
+      if (liveRecordingUrl) URL.revokeObjectURL(liveRecordingUrl);
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      liveRecordingUrl = URL.createObjectURL(blob);
+      liveRecordPlayer.src = liveRecordingUrl;
+      liveRecordPlayer.hidden = false;
+      liveRecordDownload.href = liveRecordingUrl;
+      liveRecordDownload.download = blob.type.includes("mp4") ? "speak-ai-recording.m4a" : "speak-ai-recording.webm";
+      liveRecordDownload.hidden = false;
+      liveRecordStatus.textContent = "Recording ready to play";
+      liveRecordHelp.textContent = "Listen, download, or record again. Reloading this page removes the recording from the site.";
+    }, { once: true });
+    recorder.addEventListener("error", () => { finishLiveRecording(); liveRecordStatus.textContent = "Recording interrupted"; }, { once: true });
+    recorder.start();
+    liveRecordStatus.textContent = "Recording now";
+    liveRecordDot.classList.add("active");
+    liveRecordButton.textContent = "Stop recording";
+    liveRecordHelp.textContent = "Invite the child to speak naturally. Recording stops automatically after one minute.";
+    liveRecordTimer.textContent = "00:00";
+    liveTimer = setInterval(() => {
+      const seconds = Math.min(60, Math.floor((Date.now() - liveStarted) / 1000));
+      liveRecordTimer.textContent = `00:${String(seconds).padStart(2, "0")}`;
+      if (seconds >= 60) finishLiveRecording();
+    }, 250);
+  } catch (error) {
+    liveRecordStatus.textContent = "Microphone unavailable";
+    liveRecordHelp.textContent = error.name === "NotAllowedError" ? "Microphone permission was blocked. Allow this site to use the microphone in your browser and try again." : "Check that a microphone is connected, then try again.";
+  } finally { liveRecordButton.disabled = false; }
+});
+
+window.addEventListener("pagehide", () => { finishLiveRecording(); if (liveRecordingUrl) URL.revokeObjectURL(liveRecordingUrl); });

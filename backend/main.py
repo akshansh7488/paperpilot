@@ -334,6 +334,11 @@ def stylesheet() -> FileResponse:
     return static_file("styles.css", "text/css")
 
 
+@app.get("/record.css")
+def recording_stylesheet() -> FileResponse:
+    return static_file("record.css", "text/css")
+
+
 @app.get("/app.js")
 def scripts() -> FileResponse:
     return static_file("app.js", "text/javascript")

@@ -1,0 +1,22 @@
+.live-record-section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding-top:94px;padding-bottom:96px;background:#edf5ec}
+.live-record-copy h2{font-size:clamp(36px,4vw,58px)}
+.live-record-copy>p:not(.eyebrow){max-width:560px;color:#5b7168;font-size:16px;line-height:1.7}
+.live-record-copy .record-privacy{font-size:13px!important;border-left:3px solid #e96d54;padding-left:13px}
+.live-record-panel{padding:32px;background:#fffdf8;border:1px solid #cbdccf;border-radius:12px;box-shadow:0 14px 35px #173e3712}
+.live-record-status{display:flex;align-items:center;gap:10px;margin:20px 0 24px;color:#173e37}
+.live-record-dot{width:10px;height:10px;border-radius:50%;background:#88a898;flex:none}
+.live-record-dot.active{background:#e96d54;box-shadow:0 0 0 5px #f7dfd9}
+.live-record-status strong{font-size:17px}
+.live-record-status time{margin-left:auto;color:#657a73;font:13px var(--mono)}
+#liveRecordButton{min-width:170px}
+#liveRecordPlayer{display:block;width:100%;margin-top:22px}
+#liveRecordPlayer[hidden],#liveRecordDownload[hidden]{display:none}
+.download-recording{display:inline-block;margin-top:12px;color:#266b55;font-size:13px;font-weight:700;text-underline-offset:4px}
+.live-record-help{margin:16px 0 0;color:#657a73;font-size:12px;line-height:1.5}
+.voice-capture{padding:12px 0 4px;border-bottom:1px solid #e0e8df}
+.voice-capture .record-button{min-height:36px;padding:0 12px;font-size:12px}
+.record-timer{display:inline-block;margin-left:8px;color:#6d8077;font:11px var(--mono)}
+.recording-player{display:block;width:100%;height:34px;margin-top:10px}
+.recording-player[hidden]{display:none}
+.voice-capture>small{display:block;color:#6d8077;font-size:10px;line-height:1.45;margin-top:7px}
+@media(max-width:760px){.live-record-section{grid-template-columns:1fr;gap:24px;padding-top:66px;padding-bottom:72px}.live-record-panel{padding:24px}}
