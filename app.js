@@ -355,7 +355,7 @@ function reportLine(parent, label, value) {
 $("#reportForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const error = $("#reportError"); const output = $("#realReport");
-  error.textContent = ""; output.hidden = true;
+  error.textContent = ""; output.hidden = true; currentReport = null; $("#reportSavePanel").hidden = true;
   const file = $("#reportFile").files[0];
   if (!file && !liveRecordingUrl) { error.textContent = "Record a voice above or choose an audio file first."; return; }
   try {
