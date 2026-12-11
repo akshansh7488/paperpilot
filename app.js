@@ -97,6 +97,8 @@ $$('.tab').forEach((tab) => tab.addEventListener("click", () => {
 const accountModal = $("#accountModal");
 let authMode = "login";
 let accountState = null;
+const recordings = new Map();
+const recorders = new Map();
 
 function readCookie(name) {
   const item = document.cookie.split("; ").find((value) => value.startsWith(`${name}=`));
@@ -147,6 +149,7 @@ function renderAccount(data) {
   }).join("") : `<div class="empty-profiles"><span>✦</span><h4>Your workspace is ready.</h4><p>Add a guardian-confirmed child profile when you are ready. No audio is stored here.</p></div>`;
   $$("[data-delete-child]").forEach((button) => button.addEventListener("click", deleteChild));
   $$(".assessment-form").forEach((form) => form.addEventListener("submit", saveAssessment));
+  $$(".assessment-form").forEach((form) => { const capture = document.createElement("div"); capture.className = "voice-capture"; capture.innerHTML = '<button class="button button-coral record-button" type="button">Record voice</button><span class="record-timer">00:00</span><audio class="recording-player" controls hidden></audio><small>Speak naturally for 10–60 seconds. The sample stays in this browser.</small>'; form.before(capture); });
 }
 
 async function loadAccount() {
@@ -172,7 +175,8 @@ async function saveAssessment(event) {
   event.preventDefault();
   const form = event.currentTarget;
   try {
-    await api(`/api/children/${form.dataset.childId}/assessments`, { method: "POST", body: JSON.stringify({ task: form.task.value, note: form.note.value }) });
+    const recording = recordings.get(form.dataset.childId); const voiceNote = recording ? `Voice sample recorded in browser (${recording.seconds}s). ` : "";
+    await api(`/api/children/${form.dataset.childId}/assessments`, { method: "POST", body: JSON.stringify({ task: form.task.value, note: `${voiceNote}${form.note.value}`.trim() }) });
     await loadAccount();
     showToast("Draft activity saved to this private workspace.");
   } catch (error) { showToast(error.message); }
@@ -248,3 +252,12 @@ $$('#siteNav a').forEach((link) => link.addEventListener("click", () => {
 
 $("#year").textContent = new Date().getFullYear();
 loadAccount();
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".profile-card .record-button");
+  if (!button) return;
+  const form = button.closest(".profile-card").querySelector(".assessment-form"); const childId = form.dataset.childId; const capture = button.closest(".voice-capture"); const active = recorders.get(childId);
+  if (active) { active.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showToast("This browser does not support voice recording."); return; }
+  try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const recorder = new MediaRecorder(stream); const chunks = []; const started = Date.now(); const timer = capture.querySelector(".record-timer"); const player = capture.querySelector("audio"); const tick = window.setInterval(() => { timer.textContent = new Date(Date.now() - started).toISOString().slice(14, 19); }, 1000); recorders.set(childId, recorder); button.textContent = "Stop recording"; recorder.ondataavailable = (item) => { if (item.data.size) chunks.push(item.data); }; recorder.onstop = () => { window.clearInterval(tick); stream.getTracks().forEach((track) => track.stop()); recorders.delete(childId); const seconds = Math.max(1, Math.round((Date.now() - started) / 1000)); const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" })); recordings.set(childId, { url, seconds }); player.src = url; player.hidden = false; button.textContent = "Record again"; showToast("Voice sample ready for playback. It stays in this browser."); }; recorder.start(); } catch (error) { showToast(error.name === "NotAllowedError" ? "Microphone access was blocked. Allow it in your browser settings and try again." : "We could not start the microphone. Please try again."); }
+});
